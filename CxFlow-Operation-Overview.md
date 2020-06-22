@@ -26,8 +26,28 @@ All implementations should involve PS.  During PS engagement(s) the following sh
 > * In the event no resources are available to complete changes within a reasonable time, PS can be used to augment development activities
 > * If PS is used to complete development activities, the work efforts will be coordinated with PS Manager(s) and Architect
 > * Field development contributions will follow this process
-* Once development is completed, testing should be conducted and a release should packaged and published to GitHub releases
+* Once development is completed, testing should be conducted and a release should be packaged and published to GitHub releases
 > * Release notes and internal documentation should be updated to reflect necessary changed/configuration elements
 * Client can be notified of the new release with their enhancement along with any necessary instructions
 
- ![My Unicorn](https://github.com/unicorn.png)
+**NOTE:**  This operating model should function within a customers region (i.e. North American SE/PS/SA will handle North American clients)
+
+
+## Support - Phase 1 [Interim]
+
+### Workflow
+The steady-state process should exclude PS and Architect from Tier 3 and 4 support.  This will be transitioned to SEG and R&D accordingly.
+* Clients will raise a support ticket through normal channels.
+> * A new CxFlow support category should be created
+* If the issue is easy to fix or is part of the common / known problems, then support (Tier 3) can resolve directly
+* Tier 4 will be handled by the SEG team.  
+* SEG will debug/troubleshoot issues with the client and attempt to resolve
+* Final escalation will be to R&D
+* If a bug is identified, the development process should be invoked for the fix
+* Solution or new release should be provided to customer as soon as it can be provided.
+## Actors and Responsibilities
+| Role | Responsibility |
+| ---- | -------------- |
+| RSM | *Speak at a high level the capability that CxFlow can offer to aid in integrating Checkmarx into many DevOps and Development practices 
+*Set expectations with the client around implementation and support |
+| SE  | 
