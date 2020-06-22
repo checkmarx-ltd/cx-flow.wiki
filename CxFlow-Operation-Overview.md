@@ -48,6 +48,5 @@ The steady-state process should exclude PS and Architect from Tier 3 and 4 suppo
 ## Actors and Responsibilities
 | Role | Responsibility |
 | ---- | -------------- |
-| RSM | *Speak at a high level the capability that CxFlow can offer to aid in integrating Checkmarx into many DevOps and Development practices 
-*Set expectations with the client around implementation and support |
-| SE  | 
+| RSM  |                |
+| SE   |                |
