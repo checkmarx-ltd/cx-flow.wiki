@@ -46,7 +46,26 @@ The steady-state process should exclude PS and Architect from Tier 3 and 4 suppo
 * If a bug is identified, the development process should be invoked for the fix
 * Solution or new release should be provided to customer as soon as it can be provided.
 ## Actors and Responsibilities
-| Role | Responsibility |
+| **Role** | **Responsibility** |
 | ---- | -------------- |
-| RSM  |                |
-| SE   |                |
+| RSM  | Speak at a high level the capability that CxFlow can offer to aid in integrating Checkmarx into many DevOps and Development practices |
+|      | Set expectations with the client around implementation and support |
+| SE   | Speak at a detailed level the capability that CxFlow can introduce and how it can integrate DevOps and Development practices with Checkmarx |
+|      | Understand customer needs and assess if CxFlow is right for them |
+|      | Understand if what customer requires can be done with CxFlow, and if not, assess the validity of enhancing CxFlow to meet their needs |
+|      | Work with PS on any of the above to ensure use cases and capabilities are aligned with the solution |
+|      | Set expectations with the client around implementation and support |
+| PSE  | Provide development augmentation/support for enhancements |
+|      | Speak to capabilities at a detailed level |
+|      | Perform implementation engagements |
+|      | Act as Tier 3 support |
+| Architect | Provide Architectural oversight |
+|      | Provide input into backlog and client request prioritization |
+|      | Perform implementation consulting (best practices, architecture and integration discussions) |
+|      | Perform development activities as required |
+|      | Act as Tier 4 support (Interim) |
+|      | Work closely with R&D to manage code from field development |
+| Support | Understand basic / common troubleshooting techniques |
+|      | Route issues to appropriate PS team |
+|      |  NA Clients → NA PS |
+|      |  EMEA → EMEA PS |
