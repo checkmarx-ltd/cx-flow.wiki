@@ -9,6 +9,9 @@ All implementations should involve PS.  During PS engagement(s) the following sh
 * Based on the desired use case, PS should assist with the setup to ensure it is done correctly
 * Support is provided to customers who choose to leverage PS for their implementation/setup
 
+## Features/Enhancements
+
+
 ### Workflow
 * Clients will engage in discussions around enhancements to CxFlow through 
 > * Discussions with RSM or SE
@@ -36,6 +39,21 @@ All implementations should involve PS.  During PS engagement(s) the following sh
 ## Support - Phase 1 [Interim]
 
 ### Workflow
+* Clients will raise a support ticket through normal channels.
+* > A new CxFlow support category should be created
+* If the issue is easy to fix or is part of the common / known problems, then support (tier 2) can resolve directly
+* Tier 3 will be handled by the regional PS team.  Tier 2 will need to route the issue accordingly
+* PS will debug/troubleshoot issues with the client and attempt to resolve
+* Tier 4 escalation will be to an Architect
+* If a bug is suspected or identified, the development process should be invoked for the fix/changes
+* Solution or new release should be provided to customer as soon as it can be available
+
+NOTE: Most inquiries will be due to misconfiguration/misunderstanding - these do not require review from Architect for the proposed solutions.
+
+## Support - Phase 2 [End State]
+
+
+### Workflow
 The steady-state process should exclude PS and Architect from Tier 3 and 4 support.  This will be transitioned to SEG and R&D accordingly.
 * Clients will raise a support ticket through normal channels.
 > * A new CxFlow support category should be created
@@ -45,6 +63,10 @@ The steady-state process should exclude PS and Architect from Tier 3 and 4 suppo
 * Final escalation will be to R&D
 * If a bug is identified, the development process should be invoked for the fix
 * Solution or new release should be provided to customer as soon as it can be provided.
+
+
+
+
 ## Actors and Responsibilities
 | **Role** | **Responsibility** |
 | ---- | -------------- |
