@@ -69,3 +69,12 @@ The steady-state process should exclude PS and Architect from Tier 3 and 4 suppo
 |      | Route issues to appropriate PS team |
 |      |  NA Clients → NA PS |
 |      |  EMEA → EMEA PS |
+
+## Tracking Customer Use Cases
+Customers and their use cases are being maintained here
+
+### Gaps
+* RSM/SE Global Enablement - how to position the solution
+* Global PS Enablement - how to implement all of the use cases within a client site | how to develop / add capabiliies
+* Support Enablement
+* Expectation setting with client around implementation and support
