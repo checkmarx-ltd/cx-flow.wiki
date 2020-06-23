@@ -19,4 +19,9 @@
 > > > * A full scan was conducted within the last 7 days (configurable)
 > > > * A scan was conducted within the last 5 scans (configurable)
 > > * Global file exclusion pattern(s) will be applied for every scan according to the CxFlow configuration
-> * Optionally Result feedback can be configured 
+> * Optionally Result feedback can be configured
+> > * CxFlow generates the XML report
+> > * Results are filtered
+> > * Results are published according to the configured feedback channel(s)
+> > * File type, number of references, percentage of code base (reflected from post exclusions) will be mapped
+> > * CxFlow will iterate through a rule set that will attempt to match the fingerprint of the source code
