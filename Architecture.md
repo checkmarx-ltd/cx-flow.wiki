@@ -1,7 +1,7 @@
 ## Web Service (WebHook)
 
 ## Overview
-* CxFlow listens to HTTP/S requests matching specific payloads that represent Pull/Merge Requests and Push Requests.
+* CxFlow listens to HTTP/S requests matching specific payloads that represent pull/merge requests and push requests.
 > * Bitbucket (Server & Cloud)
 > * GitHub 
 > * Azure DevOps / TFS
@@ -13,3 +13,10 @@
 > > * release
 > * List of regular expressions
 > * External Groovy Script execution hooks
+* Upon receiving an event, CxFlow will:
+> * A scan request for the repository will be initiated 
+> > * Scans will be attempted as incremental with the following rules (optional):
+> > > * A full scan was conducted within the last 7 days (configurable)
+> > > * A scan was conducted within the last 5 scans (configurable)
+> > * Global file exclusion pattern(s) will be applied for every scan according to the CxFlow configuration
+> * Optionally Result feedback can be configured 
