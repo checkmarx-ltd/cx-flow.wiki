@@ -87,9 +87,17 @@ Access to the various defect SCM Repositories (Pull Request Feedback/Repo Issues
 Access must be granted as well to the appropriate service account for the desired use cases (i.e. read access to all relevant sources/read access to Pull events/access to comments on pull requests)
 
 ### Secrets/Credentials
-Credentials can be injected into CxFlow using several techniques according to the following resource: [https://docs.spring.io/spring-boot/docs/2.1.9.RELEASE/reference/html/boot-features-external-config.html](https://docs.spring.io/spring-boot/docs/2.1.9.RELEASE/reference/html/boot-features-external-config.html).
+Credentials can be injected into CxFlow using several techniques according to the following resource: [https://docs.spring.io/spring-boot/docs/2.1.9.RELEASE/reference/html/boot-features-external-config.html](https://docs.spring.io/spring-boot/docs/2.1.9.RELEASE/reference/html/boot-features-external-config.html). These credentials can be encrypted leveraging Jasypt - see the following
 
-These credentials can be encrypted leveraging Jasypt - see the following
+### CxFlow
+SCM Repository events are authenticated by a shared key/token.  Each SCM provides a different mechanism to authenticate the request.  GitHub and Bitbucket Server use digital signature validation leveraging the shared key/token.  Others use a basic auth or API token header. This is specific and relative to the SCM design.
 
+## Data Elements
 
+### Inputs
+* CM Repository Event Details are associated with code management events.  GitHub Example: [https://developer.github.com/v3/activity/events/types/#pullrequestevent](https://developer.github.com/v3/activity/events/types/#pullrequestevent)
+* Checkmarx Results. When scans are completed, the results are generated and pulled from Checkmarx.  Checkmarx scans are triggered using the GIT URL scan configuration with Auth token (GIT Clone).  This means that the GIT must be configured in CxSAST.
 
+### Outputs
+* SAST/OSA scan results
+* HTTP API Payload with Vulnerability details.  refer to the feedback channels for details
