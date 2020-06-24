@@ -68,5 +68,24 @@ Access is required for any Checkmarx Instances
 * Spring Boot 2.1.9, Spring boot is regularly updated as part of ongoing 3rd party library maintenance
 
 ## Execution
-Please see the [following](https://github.com/checkmarx-ltd/cx-flow/wiki/Execution) for detailed execution instructions
+Refer to the [detailed execution instructions](https://github.com/checkmarx-ltd/cx-flow/wiki/Execution)
+
+## Configuration
+Refer to the detailed configuration instructions
+
+## Access Control
+This section outlines various access aspects.
+
+### Defect Trackers
+Access to the various defect management systems is provided via a service account and leverages an API token or service account credentials. Access should be granted to the appropriate service account for the desired use cases (i.e. create/update/close issue)
+
+### Checkmarx
+Access to Checkmarx is granted through OIDC JWT Token in the same fashion as any of the Checkmarx Plugins.  Required access is to Create teams, projects, initiate scans, retrieve results.
+
+### SCM Repository
+Access to the various defect SCM Repositories (Pull Request Feedback / Repo Issues) is provided via a service account and leverages an API token or service account credentials
+Access must be granted as well to the appropriate service account for the desired use cases (i.e. read access to all relevant sources/read access to Pull events/access to comments on Pull Requests)
+
+
+
 
