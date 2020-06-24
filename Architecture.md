@@ -45,4 +45,28 @@ CxFlow integrates easily with Load Balancing as it is stateless/RESTful and can 
 ## Workflow
 Refer to the [following](https://github.com/checkmarx-ltd/cx-flow/wiki/Workflows) for additional information.
 
-## 
+## Network Architecture
+The network architecture is divided into inbound and outbound traffic.
+
+### Inbougnd
+CxFlow requires network connectivity from the SCM Repository to the specified port which it is listening on (8443 - HTTPS | 8080 - HTTP). CxFlow can filter access based on IP addresses. 
+
+**NOTE**: This functionality becomes available with the next release.
+
+### Outbound
+CxFlows requires access to any of the desired feedback channels over HTTP/S:
+* Jira
+* Azure DevOps WorkItems
+* GitLab Issues
+* GitHub Issues
+* Pull / Merge Request Markdown Comments
+Access is required for any Checkmarx Instances
+
+## Software Components
+* Java Runtime 8 or 11
+* Gradle 5.4 (Build)
+* Spring Boot 2.1.9, Spring boot is regularly updated as part of ongoing 3rd party library maintenance
+
+## Execution
+Please see the following for detailed execution instructions
+
