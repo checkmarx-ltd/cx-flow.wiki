@@ -83,9 +83,13 @@ Access to the various defect management systems is provided via a service accoun
 Access to Checkmarx is granted through OIDC JWT Token in the same fashion as any of the Checkmarx Plugins.  Required access is to Create teams, projects, initiate scans, retrieve results.
 
 ### SCM Repository
-Access to the various defect SCM Repositories (Pull Request Feedback / Repo Issues) is provided via a service account and leverages an API token or service account credentials
-Access must be granted as well to the appropriate service account for the desired use cases (i.e. read access to all relevant sources/read access to Pull events/access to comments on Pull Requests)
+Access to the various defect SCM Repositories (Pull Request Feedback/Repo Issues) is provided via a service account and leverages an API token or service account credentials.
+Access must be granted as well to the appropriate service account for the desired use cases (i.e. read access to all relevant sources/read access to Pull events/access to comments on pull requests)
 
+### Secrets/Credentials
+Credentials can be injected into CxFlow using several techniques according to the following resource: [https://docs.spring.io/spring-boot/docs/2.1.9.RELEASE/reference/html/boot-features-external-config.html](https://docs.spring.io/spring-boot/docs/2.1.9.RELEASE/reference/html/boot-features-external-config.html).
+
+These credentials can be encrypted leveraging Jasypt - see the following
 
 
 
