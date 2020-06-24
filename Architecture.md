@@ -43,5 +43,5 @@
 CxFlow integrates easily with Load Balancing as it is stateless/RESTful and can run on any available port
 
 ## Workflow
-Refer to the [following](Workflows) for additional information.
+Refer to the [following](https://github.com/checkmarx-ltd/cx-flow/wiki/Workflows) for additional information.
 
