@@ -23,5 +23,9 @@
 > > * CxFlow generates the XML report
 > > * Results are filtered
 > > * Results are published according to the configured feedback channel(s)
-> > * File type, number of references, percentage of code base (reflected from post exclusions) will be mapped
-> > * CxFlow will iterate through a rule set that will attempt to match the fingerprint of the source code
+> > * File type, number of references, percentage of code base (reflected from post exclusions) are mapped
+> > * CxFlow iterates through a rule set that attempts to match the fingerprint of the source code
+> > > * Rules are evaluated in the order they have been provided in the configuration file. Once a match is found, CxFlow stops checking further
+> > > * There is a default/catchall rule for those not matching a finger print
+> > * Based on the fingerprint rule matching, an associated Checkmarx preset is assigned
+> > * 
