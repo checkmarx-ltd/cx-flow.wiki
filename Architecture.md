@@ -105,9 +105,24 @@ SCM Repository events are authenticated by a shared key/token.  Each SCM provide
 ### Persistence
 CxFlow has no persistence layer.  It is stateless and can easily be scaled behind several LB and container orchestration technologies.  Instead, it relies on the Checkmarx and Defect management system to store defects in a meaningful way to associate projects with existing issues and defects.
 
-### Credentials
-Credentials are stored in and injected via various means as specified above in the access control section.
+### Credentialsied above in the access control section.
 
 ## Logging
-Logging details can be found under Troubleshooting.
+Logging details can be found under [Troubleshooting](https://github.com/checkmarx-ltd/cx-flow/wiki/Troubleshooting).
 Logging elements contain unique identifiers to associate all events for a specific payload/event request.  All events are logged for inbound SCM events and outbound feedback channel (defect management) events.
+
+## Development
+Refer to the following resources for further information:
+* [Development Operations](https://github.com/checkmarx-ltd/cx-flow/wiki/Development-and-Operations)
+* [Development](https://github.com/checkmarx-ltd/cx-flow/wiki/Development)
+
+## Support
+Refer to [Operational Model](https://github.com/checkmarx-ltd/cx-flow/wiki/Operational-Model) for further information.
+
+## Backlog
+Issues and feature requests are managed [here](https://github.com/checkmarx-ts/cx-flow/issues).
+
+## Build/Release
+Build and Release is managed via CircleCI using Gradle.  Releases are published automatically (develop branch for TS version) to 
+**GitHub Release**: [https://github.com/checkmarx-ts/cx-flow/releases](https://github.com/checkmarx-ts/cx-flow/releases) (compile JAR)
+**DockerHub**: [https://hub.docker.com/r/checkmarxts/cxflow](https://hub.docker.com/r/checkmarxts/cxflow)
