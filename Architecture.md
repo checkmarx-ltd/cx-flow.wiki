@@ -100,4 +100,14 @@ SCM Repository events are authenticated by a shared key/token.  Each SCM provide
 
 ### Outputs
 * SAST/OSA scan results
-* HTTP API Payload with Vulnerability details.  refer to the feedback channels for details
+* HTTP API Payload with Vulnerability details.  Refer to the [feedback](https://github.com/checkmarx-ltd/cx-flow/wiki/Bug-Trackers-and-Feedback-Channels) channels for details
+
+### Persistence
+CxFlow has no persistence layer.  It is stateless and can easily be scaled behind several LB and container orchestration technologies.  Instead, it relies on the Checkmarx and Defect management system to store defects in a meaningful way to associate projects with existing issues and defects.
+
+### Credentials
+Credentials are stored in and injected via various means as specified above in the access control section.
+
+## Logging
+Logging details can be found under Troubleshooting.
+Logging elements contain unique identifiers to associate all events for a specific payload/event request.  All events are logged for inbound SCM events and outbound feedback channel (defect management) events.
