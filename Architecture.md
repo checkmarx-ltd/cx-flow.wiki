@@ -68,5 +68,5 @@ Access is required for any Checkmarx Instances
 * Spring Boot 2.1.9, Spring boot is regularly updated as part of ongoing 3rd party library maintenance
 
 ## Execution
-Please see the following for detailed execution instructions
+Please see the [following](https://github.com/checkmarx-ltd/cx-flow/wiki/Execution) for detailed execution instructions
 
