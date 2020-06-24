@@ -124,5 +124,5 @@ Issues and feature requests are managed [here](https://github.com/checkmarx-ts/c
 
 ## Build/Release
 Build and Release is managed via CircleCI using Gradle.  Releases are published automatically (develop branch for TS version) to 
-**GitHub Release**: [https://github.com/checkmarx-ts/cx-flow/releases](https://github.com/checkmarx-ts/cx-flow/releases) (compile JAR)
-**DockerHub**: [https://hub.docker.com/r/checkmarxts/cxflow](https://hub.docker.com/r/checkmarxts/cxflow)
+* **GitHub Release**: [https://github.com/checkmarx-ts/cx-flow/releases](https://github.com/checkmarx-ts/cx-flow/releases) (compile JAR)
+* **DockerHub**: [https://hub.docker.com/r/checkmarxts/cxflow](https://hub.docker.com/r/checkmarxts/cxflow)
