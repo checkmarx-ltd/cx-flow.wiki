@@ -15,14 +15,14 @@ Running CxFlow as a web service will enable registering WebHook Push and Pull/Me
 1. Service monitors the state of the scan, and waits until it is finished
 1. Once scan is finished, a report is generated and retrieved by the Service
 1. Findings are filtered based on defined criteria (see Filter details below)
-1. Service sends an email notification to all committers that scan is complete
-> a. Email includes direct links to issues based on Filtering
-14. Service publishes findings to defined Bug Tracking tool
-> a. Issues are collapsed (multiple issues of the same type in the same file are updated within 1 ticket) - See Bug Tracking details below.
-> a. Tickets are closed if the issue is remediated on next iteration of scan.
-> a. Tickets are re-opened in the event an issue is reintroduced.
-> a. All references within a ticket must be addressed before the Ticket is closed.
-.
+1. Service sends an email notification to all committers that scan is complete. The email includes direct links to issues based on Filtering
+1. Service publishes findings to defined Bug Tracking tool
+> 1. Issues are collapsed (multiple issues of the same type in the same file are updated within 1 ticket) - See Bug Tracking details below.
+> 1. Tickets are closed if the issue is remediated on next iteration of scan.
+> 1. Tickets are re-opened in the event an issue is reintroduced.
+> 1. All references within a ticket must be addressed before the Ticket is closed.
+
+
 ## Command Line
 ### Parse
 The Parse mode uses the Checkmarx Scan XML as input to drive the automation.
