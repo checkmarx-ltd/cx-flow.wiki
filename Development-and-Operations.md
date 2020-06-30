@@ -57,21 +57,21 @@ The github organization Checkmarx-ts has been created as a structured location f
 ## Issue Management/Support
 * Support is not provided to customers that did not engage PS for their implementation
 > * Best effort basis is applied in this scenario
-* As bugs are identified, the issue is added to the Azure DevOps WorkItems board
+* As bugs are identified, the issue is added to the [[Azure DevOps WorkItems board](https://dev.azure.com/CxSDLC/CxFlow/_workitems)
 > * Originating source of the issue can be from SFDC support ticket, GitHub issue, Azure DevOps
 > * Issues are consolidated to one location in Azure DevOps as an Issue
 * All commits must contain Azure DevOps WorkItems with which the change is associated
-* Support is handled according to the operating model
+* Support is handled according to the [operating model](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1320747488/CxFlow+Operational+Model)
 
 ## Automated Testing
 All new changes required to complete unit testing for new components.  A backlog item exists to complete the unit testing for the existing code base.
 Automated Integration testing is a focus going forward, but is part of a separate repository for automated test suites.  This is a TBD.
 
 ## Release Management
-* Docker - docker image is published under the checkmarxts github organization (https://hub.docker.com/r/checkmarxts/cxflow): 
+* Docker - docker image is published under the checkmarxts github organization available at [https://hub.docker.com/r/checkmarxts/cxflow](https://hub.docker.com/r/checkmarxts/cxflow): 
 **docker pull checkmarxts/cxflow**
-* GitHub Releases - binaries (jar) are published to GitHub according to the release number and release descriptor.
-**https://github.com/checkmarx-ts/cx-flow/releases/tag/<X.X.X>**
+* GitHub Releases - binaries (jar) are published to GitHub according to the release number and release descriptor
+ **https://github.com/checkmarx-ts/cx-flow/releases/tag/<X.X.X>**
 * Release descriptions are maintained in the 
 * Automated Unit testing must be defined
 * Automated Integration testing must be defined
