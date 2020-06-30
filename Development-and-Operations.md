@@ -57,7 +57,7 @@ The github organization Checkmarx-ts has been created as a structured location f
 ## Issue Management/Support
 * Support is not provided to customers that did not engage PS for their implementation
 > * Best effort basis is applied in this scenario
-* As bugs are identified, the issue is added to the [[Azure DevOps WorkItems board](https://dev.azure.com/CxSDLC/CxFlow/_workitems)
+* As bugs are identified, the issue is added to the [Azure DevOps WorkItems board](https://dev.azure.com/CxSDLC/CxFlow/_workitems)
 > * Originating source of the issue can be from SFDC support ticket, GitHub issue, Azure DevOps
 > * Issues are consolidated to one location in Azure DevOps as an Issue
 * All commits must contain Azure DevOps WorkItems with which the change is associated
