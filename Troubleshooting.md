@@ -51,23 +51,23 @@ Debug logs can be enabled by adding the following configuration to the yaml (_ap
 #### Log Grouping
 Events that drive scanning/results feedback are given a unique ID and that ID is passed through the various logs to ensure you can make an link between all of the events.
 
-`2019-06-23 20:06:53.606  INFO 19980 --- [  restartedMain] c.c.f.CxFlowRunner                        [u9UzT5SU] : Executing scan process`
+`2019-06-23 20:06:53.606  INFO 19980 --- [  restartedMain] c.c.f.CxFlowRunner    [u9UzT5SU] : Executing scan process`
 
-`2019-06-23 20:06:53.607  INFO 19980 --- [  restartedMain] c.c.f.CxFlowRunner                        [u9UzT5SU] : Initiating scan using Checkmarx git clone`
+`2019-06-23 20:06:53.607  INFO 19980 --- [  restartedMain] c.c.f.CxFlowRunner    [u9UzT5SU] : Initiating scan using Checkmarx git clone`
 
-`2019-06-23 20:06:53.607  INFO 19980 --- [  restartedMain] c.c.f.CxFlowRunner                        [u9UzT5SU] : Git url: https://github.com/Custodela/Riches.git`
+`2019-06-23 20:06:53.607  INFO 19980 --- [  restartedMain] c.c.f.CxFlowRunner    [u9UzT5SU] : Git url: https://github.com/Custodela/Riches.git`
 
-`2019-06-23 20:06:53.614  INFO 19980 --- [  restartedMain] c.c.f.s.CxService                         [u9UzT5SU] : Logging into Checkmarx http://localhost:8100/cxrestapi/auth/identity/connect/token`
+`2019-06-23 20:06:53.614  INFO 19980 --- [  restartedMain] c.c.f.s.CxService     [u9UzT5SU] : Logging into Checkmarx http://localhost:8100/cxrestapi/auth/identity/connect/token`
 
-`2019-06-23 20:06:53.730  INFO 19980 --- [  restartedMain] c.c.f.s.CxService                         [u9UzT5SU] : Retrieving Cx presets`
+`2019-06-23 20:06:53.730  INFO 19980 --- [  restartedMain] c.c.f.s.CxService     [u9UzT5SU] : Retrieving Cx presets`
 
-`2019-06-23 20:06:53.748  INFO 19980 --- [  restartedMain] c.c.f.s.CxService                         [u9UzT5SU] : Found preset Checkmarx Default with ID 36`
+`2019-06-23 20:06:53.748  INFO 19980 --- [  restartedMain] c.c.f.s.CxService     [u9UzT5SU] : Found preset Checkmarx Default with ID 36`
 
-`2019-06-23 20:06:53.748  INFO 19980 --- [  restartedMain] c.c.f.s.CxService                         [u9UzT5SU] : Retrieving Cx engineConfigurations`
+`2019-06-23 20:06:53.748  INFO 19980 --- [  restartedMain] c.c.f.s.CxService     [u9UzT5SU] : Retrieving Cx engineConfigurations`
 
-`2019-06-23 20:06:53.755  INFO 19980 --- [  restartedMain] c.c.f.s.CxService                         [u9UzT5SU] : Found xml/engine configuration Default Configuration with ID 1`
+`2019-06-23 20:06:53.755  INFO 19980 --- [  restartedMain] c.c.f.s.CxService     [u9UzT5SU] : Found xml/engine configuration Default Configuration with ID 1`
 
-`2019-06-23 20:06:53.755  INFO 19980 --- [  restartedMain] c.c.f.s.FlowService                       [u9UzT5SU] : Overriding team with \CxServer\SP\Checkmarx\Custodela1111`
+`2019-06-23 20:06:53.755  INFO 19980 --- [  restartedMain] c.c.f.s.FlowService   [u9UzT5SU] : Overriding team with \CxServer\SP\Checkmarx\Custodela1111`
 
 **Note**: **u9UzT5SU** is the unique event ID in this sample.
 
