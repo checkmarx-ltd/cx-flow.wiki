@@ -92,7 +92,7 @@ Overrides can be used at the WebHook level and config as code can be added to th
 Yes - with the limitation of one Jira instance. _Examples will be made available_.
 
 ## Q: How do you manage the project creation within CxSAST when running CxFlow in WebHook mode?
-Overrides can be used to assign the same name to multiple projects.  Alternatively, a groovy script can be used to help decide on project names and if it should be scanned. Refer also to [CxFlow Configuration]([CxFlow Configuration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1276641334/CxFlow+Configuration#CxFlowConfiguration-WebHookURLOverrideParameters-Details(relatedtoabove)) 
+Overrides can be used to assign the same name to multiple projects.  Alternatively, a groovy script can be used to help decide on project names and if it should be scanned. Refer also to [CxFlow Configuration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1276641334/CxFlow+Configuration#CxFlowConfiguration-WebHookURLOverrideParameters-Details(relatedtoabove)) 
 
 ## Q: If a customer uses global WebHooks, can they exclude specific projects from being scanned? 
 Yes, this can be performed with overrides & config as code linked above.
