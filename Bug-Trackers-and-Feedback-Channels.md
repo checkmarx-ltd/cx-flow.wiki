@@ -213,9 +213,142 @@ Valid options for `bug-tracker-impl` are currently the following ones:
 * GitLabDashboard
 
 ## Azure DevOps WorkItems
-Azure DevOps workitems only support an issue body/description.  Custom/template field values are not available at this time.  The available issue-type values are built/tested around issue and impediment (Scrum)
+Azure DevOps workitems only supports an issue body/description.  Custom/template field values are not available at present.  The available issue-type values are built/tested around issue and impediment (Scrum)
+
 
 
 ## GitLab Issues
+GitLab Issues leverages the same configuration as specified for WebHook listeners → API token (**token**) and valid urls are required
+
+`gitlab:`
+
+> `webhook-token: XXXX`
+
+> `token: xxx`
+
+> `url: https://gitlab.com`
+
+> `api-url: https://gitlab.com/api/v4/`
+
+> `false-positive-label: false-positive`
+
+> `block-merge: true`
+
+## GitLab Security Dashboard
+`cx-flow:`
+
+> `bug-tracker: GitLabDashboard`
+
+> `bug-tracker-impl:`
+
+> > `- GitLab`
+
+> > `- GitLabDashboard`
+
+> `filter-severity:`
+
+> > `- High`
+
+> `mitre-url: [https://cwe.mitre.org/data/definitions/%s.html](https://cwe.mitre.org/data/definitions/%s.html)`
+
+> `break-build: true`
 
 
+`gitlab:`
+> `file-path: ./gl-sast-report.json`
+
+## GitHub Issues
+GitHub Issues leverages the same configuration as specified for WebHook listeners → API token (**token**) and valid URLs are required.
+
+`github:`
+
+> `webhook-token: xxxx`
+
+> `token: xxxx`
+
+> `url: https://github.com`
+
+> `api-url: https://api.github.com/repos/`
+
+> `false-positive-label: false-positive`
+
+> `block-merge: true`
+
+## Rally Issues
+Rally Issues require the configuration displayed below. In addition to the API security token the Rally API requires that you provide both a project ID and a work space ID. The Rally plugin uses tags to track defects.
+
+`rally:`
+
+> `token: xxxx`
+
+> `rally-project-id: xxxx`
+
+> `rally-workspace-id: xxxx`
+
+> `url: [https://rallydev.com](https://rallydev.com)`
+
+> `api-url: [https://rally1.rallydev.com/slm/webservice/v2.0](https://rally1.rallydev.com/slm/webservice/v2.0)`
+
+Locating Rally Project and Workspace IDs can be tricky, but the easiest way to locate the values is by looking up the URLs in your browser as there are not any screens that directly expose the values. 
+To find the Project ID, simply log into Rally and you are taken to your default project. If you look at the URL you see the Projects OID, example:
+
+Remember that projects are associated with workspaces and you can find the workspace setup at the projects screen. Simply go to **Setup** by clicking the wrench icon in the upper right-hand corner, example:
+
+From the setup screen click on 'Workspaces & Projects', you will see a list of workspaces, example:
+
+Click the workspace that you are are interesting in, in this case Checkmarx. You will be taken to the Workspace setup screen and now you find the associated OID by looking at the URL, for example:
+
+
+If you are logged in to Rally, you can generate your API token here. To do so, click 'Create New API' on the API Keys screen as illustrated in the example below:
+
+
+From that dialog box, just name your key and provide it with **Full Access**:
+
+
+The API key is created and the token appears on the API Keys screen. Now you have all the required information to configure the Rally bug tracker.
+
+##Service Now
+Integration with Incident records: Coming soon.
+
+## CxXML
+The XML bug-tracker (defined as CxXml) is useful, if you want to retrieve the latest scan results per project (batch mode) from Checkmarx per project, Team, or the entire instance.  This is the original XML report provided by Checkmarx.  
+
+**Note**: The Checkmarx config block must specify `preserve-xml` as `true` for this feedback type.
+
+`checkmarx:`
+> `...`
+
+> `...`
+
+> > `preserve-xml: true`
+
+`cx-xml:`
+
+> `file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].xml"`
+
+> `data-folder: "C:\\tmp"`
+
+The file system path as well as the file naming format is required.
+
+##Json
+The JSON bug-tracker (defined as Json), is useful if you would like to retrieve all of the latest scan results per project (batch mode) from Checkmarx per project, Team, or entire instance.  This is the JSON representation of the ScanResults object, which include issues based on the filtering specified in the main config block (cx-flow).
+
+`json:`
+> `file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].xml"`
+> `data-folder: "C:\\tmp"`
+
+The file system path and the file naming format are required.
+
+**NOTE**: All of the file based outputs have a file-name-format attribute, which allows for dynamic naming substitution.  File name follows a substitution pattern with the following elements:
+
+[APP] → Application
+[TEAM] → Checkmarx Team ( \ is replaced with _ in the filename)
+[PROJECT] → Checkmarx Project [PROJECT] → Checkmarx Project
+[NAMESPACE] → Checkmarx Project [PROJECT] → Org/Group/Namespace for the repo (if available)
+[REPO] → Checkmarx Project [PROJECT] → Repository name (if available)
+[BRANCH] → Checkmarx Project [PROJECT] → Branch name (if available)
+[TIMESTAMP] → Current timestamp (yyyyMMdd.HHmmss format)
+
+## NONE | WAIT
+If you want to trigger scans asynchronously, use **NONE**
+If you want to trigger scans, but wait for feedback | summary console output, use **WAIT | wait**
