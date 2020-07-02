@@ -342,12 +342,19 @@ The file system path and the file naming format are required.
 **NOTE**: All of the file based outputs have a file-name-format attribute, which allows for dynamic naming substitution.  File name follows a substitution pattern with the following elements:
 
 [APP] → Application
+
 [TEAM] → Checkmarx Team ( \ is replaced with _ in the filename)
+
 [PROJECT] → Checkmarx Project [PROJECT] → Checkmarx Project
+
 [NAMESPACE] → Checkmarx Project [PROJECT] → Org/Group/Namespace for the repo (if available)
+
 [REPO] → Checkmarx Project [PROJECT] → Repository name (if available)
+
 [BRANCH] → Checkmarx Project [PROJECT] → Branch name (if available)
+
 [TIMESTAMP] → Current timestamp (yyyyMMdd.HHmmss format)
+
 
 ## NONE | WAIT
 If you want to trigger scans asynchronously, use **NONE**
