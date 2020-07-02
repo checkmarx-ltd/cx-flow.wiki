@@ -105,4 +105,117 @@ Jira has the most complex configuration use case as it supports a variety of cus
 
 > > > `jira-default-value: XXXXX`
 
+#### Priorities
+`priorities: `
+
+> `High: High`
+
+> `Medium: Medium`
+
+> `Low: Low`
+
+> `informational: Lowest`
+
+The value on the left side reflects the Checkmarx severity. The value to the right reflects the priority assigned to the respective issue in Jira.
+
+#### Transitions
+It is very important that issues driven by CxFlow have the ability to transition to and from the open or close transition states regardless of what state the issue is in.  In the event that an issue cannot use the appropriate transition defined, it will fail.
+
+`open-transition: In Review`
+
+`close-transition: Done*`
+
+`open-status:`
+
+> `- To Do`
+
+> `- In Progress`
+
+> `- In Review`
+
+`closed-status:`
+
+> `- Done`
+
+* open-transition → this is the transition to apply to an issue when re-opening an issue 
+* close-transition → this is the transition to apply to an issue when closing an issue 
+* open-status → this is a list of the available status an issue can be in that indicate the issue is still in open state according to Jira
+* closed-status → this is a list of the available status an issue can be in that indicate the issue is still in closed state according to Jira
+
+#### Fields
+* **type**
+> * **static**: Used for static values (specifically requires a jira-default-value to be provided)
+> * **cx**: Used to map specific Checkmarx Custom Field values
+> * **result**: Used to map known values from Checkmarx results or repository/scan request details.  Refer to the Result values below.
+* **name**: If cx reflects the type, it is the name of the custom field within Checkmarx
+> * If **result** is provided as type, the name must be one of the following:
+
+`application - Command line option --app`
+
+`project - Command line option --cx-project`
+
+`namespace - Command line option --namespace`
+
+`repo-name - Command line option --repo-name`
+
+`repo-url - Command line option --repo-url`
+
+`branch - Command line option --branch`
+
+`severity - Severity of issue in Checkmarx`
+
+`category - Category of issue in Checkmarx`
+
+`cwe - CWE of issue in Checkmarx`
+
+`recommendation - Recommendation details based on Mitre/Custom Wiki`
+
+`loc - csv of lines of code`
+
+`issue-link - Direct link to issue within Checkmarx`
+
+`filename - Filename provided by Checkmarx issue`
+
+`language - Language provided by Checkmarx issue`
+
+`similarity-id - Cx Similarity ID`
+
+* **jira-field-name** - Custom field name in Jira (readable name, not Custom field name)
+* **jira-field-type** - Type of custom field in Jira:
+> * _label_ (if using static or cx values, the CSV format is used and broken into multiple labels)
+> * _text_ (applies to many custom field types: url, text box, text, etc
+> * _multi-select_ (the CSV format is used and broken into multiple select values)
+> * _single-select_
+> * _security_ (used for issue security levels)
+* **jira-default-value** - Static value if no value can be determined for the respective field (Optional)
+
+## Custom Bug Trackers
+Refer to the [development section](https://github.com/checkmarx-ltd/cx-flow/wiki/Development) for the implementation approach.
+To use one of the Custom Bug Trackers, the cx-flow tag within the application yaml config must have the specified Spring Boot bean under `bug-tracker-impl`:
+
+`cx-flow:`
+> `contact: admin@cx.com`
+> `bug-tracker: Json`
+> `bug-tracker-impl:`
+> > `- CxXml`
+> > `- Csv`
+> > `- Json`
+> > `- GitLab`
+> > `- GitHub`
+
+Valid options for `bug-tracker-impl` are currently the following ones:
+* CxXML 
+* Csv
+* Json
+* GitHub
+* GitLab
+* Azure
+* GitLabDashboard
+
+## Azure DevOps WorkItems
+Azure DevOps workitems only support an issue body/description.  Custom/template field values are not available at this time.  The available issue-type values are built/tested around issue and impediment (Scrum)
+
+
+## GitLab Issues
+
 
