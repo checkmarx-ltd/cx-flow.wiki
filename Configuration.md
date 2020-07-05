@@ -16,6 +16,7 @@
 > * Bitbucket (Cloud and Server)
 * JSON Config Override
 * BugTrackers
+
 CxFlow uses **SpringBoot** and requires using an **application.yml** file to drive the execution. The sections below outlines available properties and when/how they can be used in different execution modes.  In addition, all the SpringBoot configuration rules apply. For additional information on SpringBoot, refer to 
 https://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-external-config.html
 
@@ -70,5 +71,209 @@ There are places where a custom **groovy** script can be used while executing Cx
 For additional information, refer to the configuration options below.
 
 ## Main (Globl) Properties
+
+### Application Properties Sample
+
+`server:`
+> `port: ${PORT:8080}`
+ 
+`logging:`
+> `file: flow.log`
+
+`cx-flow:`
+> `contact: admin@cx.com`
+> `bug-tracker: Json`
+> `bug-tracker-impl:`
+> > `- CxXml`
+> > `- Csv`
+> > `- Json`
+> > `- GitLab`
+> > `- GitHub`
+> > `- Azure`
+> > `- Rally`
+> `branches:`
+> > `- develop`
+> > `- master`
+> > `- release`-\w+ # regular expressions supported. If branch-script is provided, this is ignored. branch-script: D:\\tmp\Branch.groovy #default empty/not used`
+> `filter-severity:`
+> > `- High`
+> `filter-category:`
+> > `- Stored_XSS`
+> > `- SQL_Injection`
+> `filter-cwe:`
+> > `- 89`
+> > `- 79`
+> `filter-status:`
+> > `- New`
+> > `- Confirmed`
+> `mitre-url: https://cwe.mitre.org/data/definitions/%s.html`
+> `wiki-url: https://checkmarx.atlassian.net/wiki/spaces/AS/pages/79462432/Remediation+Guidance`
+> `codebash-url: https://cxa.codebashing.com/courses/`
+> `track-application-only: false`
+> `web-hook-queue: 20`
+> `scan-result-queue: 8`
+> `break-build: false`
+> `scan-resubmit: false`
+> `http-connection-timeout: xxx #milliseconds - default 30000`
+> `http-read-timeout: xxx #milliseconds - default 120000`
+> `mail:`
+> > `host: smtp.gmail.com`
+> > `port: 587`
+> > `username: xxx`
+> > `password: xxx`
+> > `enabled: true`
+
+`checkmarx:`
+> `username: xxx`
+> `password: xxx`
+> `client-secret: xxx`
+> `base-url: https://cx.aws.checkmarx.com`
+> `multi-tenant: true`
+> `scan-preset: Checkmarx Default`
+> `configuration: Default Configuration`
+> `team: \CxServer\SP\Machina`
+> `scan-timeout: 120 #Webhook and --scan command line only, number of minutes`
+> `jira-project-field: jira-project`
+> `jira-issuetype-field: jira-issuetype`
+> `jira-custom-field: jira-fields`
+> `jira-assignee-field: jira-assignee`
+> `preserve-xml: true`
+> `url: ${checkmarx.base-url}/cxrestapi`
+`#WSDL Config`
+> `portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx`
+> `sdk-url: ${checkmarx.base-url}/cxwebinterface/SDK/CxSDKWebService.asmx`
+> `portal-wsdl: ${checkmarx.base-url}/Portal/CxWebService.asmx?wsdl`
+> `sdk-wsdl: ${checkmarx.base-url}/SDK/CxSDKWebService.asmx?wsdl`
+> `project-script: D:\\tmp\CxProject.groovy #default empty/not used`
+> `team-script: D:\\tmp\CxTeam.groovy #default empty/not used`
+ 
+`github:`
+> `webhook-token: XXXXX`
+> `token: XXXXX`
+> `url: https://github.com`
+> `api-url: https://api.github.com/repos/`
+> `false-positive-label: false-positive`
+> `block-merge: true`
+> `cx-summary-header: Checkmarx Scan Summary`
+> `cx-summary: true #default false if not provided`
+> `flow-summary-header: Violation Summary`
+> `flow-summary: true #default true if not provided`
+> `detailed-header: Details`
+> `detailed: true #default true if not provided`
+ 
+`gitlab:`
+> `webhook-token: XXXXX`
+> `token: XXXXX`
+> `url: https://gitlab.com`
+> `api-url: https://gitlab.com/api/v4/`
+> `false-positive-label: false-positive`
+> `block-merge: true`
+ 
+`bitbucket:`
+> `webhook-token: XXXXX`
+> `token: XXXXX`
+> `url: https://api.bitbucket.org`
+> `api-path: /2.0`
+> `false-positive-label: false-positive`
+ 
+`azure:`
+> `webhook-token: xxxx`
+> `token: xxxx`
+> `url: https://dev.azure.com`
+> `issue-type: issue`
+> `api-version: 5.0`
+> `false-positive-label: false-positive`
+> `#block-merge: true`
+ 
+`rally:`
+> `token: xxxx`
+> `rally-project-id: xxxx`
+> `rally-workspace-id: xxxx`
+> `url: https://rallydev.com`
+> `api-url: https://rally1.rallydev.com/slm/webservice/v2.0`
+ 
+jira:
+  url: https://xxxx.atlassian.net
+  username: XXXXX
+  token: XXXXX
+  project: <JIRA PROJECT>
+  issue-type: <JIRA ISSUE TYPE>
+  priorities:
+    Critical: Highest
+    High: High
+    Medium: Medium
+    Low: Low
+    informational: Lowest
+  open-transition: In Review
+  close-transition: Done
+  open-status:
+    - To Do
+    - In Progress
+    - In Review
+  closed-status:
+    - Done
+  fields:
+    - type: result
+      name: application
+      jira-field-name: Application
+      jira-field-type: label
+    - type: result
+      name: cve
+      jira-field-name: CVEs
+      jira-field-type: label
+    - type: result
+      name: cwe
+      jira-field-name: CWEs
+      jira-field-type: label
+    - type: result
+      name: category
+      jira-field-name: Category
+      jira-field-type: label
+    - type: result
+      name: loc
+      jira-field-name: LOC
+      jira-field-type: label
+      jira-default-value: XXXXX
+ 
+json:
+  file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].json"
+  data-folder: "C:\\tmp"
+ 
+cx-xml:
+  file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].xml"
+  data-folder: "C:\\tmp"
+ 
+csv:
+  file-name-format: "[TEAM]-[PROJECT]-[TIME].csv"
+  data-folder: "C:\\tmp"
+  include-header: true
+  fields:
+    - header: Customer field (Application)
+      name: application
+      default-value: unknown
+    - header: Primary URL
+      name: static
+      default-value: ${tmp.url}
+    - header: severity
+      name: severity
+    - header: Vulnerability ID
+      name: summary
+      prefix: "[APP]:"
+    - header: file
+      name: filename
+    - header: Vulnerability ID
+      name: summary
+    - header: Vulnerability Name
+      name: category
+    - header: Category ID
+      name: cwe
+    - header: Description
+      name: summary
+      prefix: "*"
+      postfix: "*"
+    - header: Severity
+      name: severity
+    - header: recommendation
+      name: recommendation
 
 
