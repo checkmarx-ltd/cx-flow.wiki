@@ -460,10 +460,38 @@ For additional information, refer to the configuration options below.
 > > `- header: Severity`
 
 > > > `name: severity`
-
-> > `- header: recommendation`
+> `- header: recommendation`
 
 > > > `name: recommendation`
 
+## Configuration Definitions
+Refer to the sample configuration above for the entire yaml structure.
 
+| Config      | Default | Required | WebHook | Command Line | Notes                                                                    |
+|-------------|---------|----------|---------|--------------|--------------------------------------------------------------------------|
+| **server**  |         |          |         |              |                                                                          |
+| port        | 8080    | No       | Yes     | No           | The default value is 8080 unless an environment variable port is defined |
+| **cx-flow** |         |          |         |              |                                                                          |
+| contact     |         | No       |         |              | Contact email for the CxFlow administrator                               |
+| bug-tracker |         | Yes      | Yes     | Yes          | Must be one of the following:                                            |
+|             |         |          |         |              | None                                                                     |
+|             |         |          |         |              | Jira                                                                     |
+|             |         |          |         |              | Email                                                                     |
+|             |         |          |         |              | Any value specified in the bug-tracker-impl custom bean implementations list (a white list of bug tracker implementations) |
+|             |         |          |         |              | **Note**:  JIRA/EMAIL/NONE are built in and not required in the bug-tracker-impl list |
+| bug-tracker-impl |    | No (Only if using one of the applicable bug tracker implementations | Yes | Yes | List of available bug trackers (feedback channels).  Currently support for: |
+|             |         |          |         |              | Csv |
+|             |         |          |         |              | Json |
+|             |         |          |         |              | CxXML |
+|             |         |          |         |              | GitLab |
+|             |         |          |         |              | GitHub |
+|             |         |          |         |              | Azure |
+|             |         |          |         |              | Rally |
+| branches    |         | No       | Yes     | No           | List of protected branches that drive scanning within the WebHook flow.  If a pull or push event is initiated to one of the protected branches listed here, the scan is initiated.  For example |
+|             |         |          |         |              | develop |
+|             |         |          |         |              | master |
+|             |         |          |         |              | security |
+|             |         |          |         |              | release-\w+ |
+|             |         |          |         |              | If no value is provided, all branches are applicable |
+|             |         |          |         |              | Regular expressions are supported. (i.e. release-\w+ will match any branches starting with release-) |
 
