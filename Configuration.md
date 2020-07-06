@@ -494,4 +494,30 @@ Refer to the sample configuration above for the entire yaml structure.
 |             |         |          |         |              | release-\w+ |
 |             |         |          |         |              | If no value is provided, all branches are applicable |
 |             |         |          |         |              | Regular expressions are supported. (i.e. release-\w+ will match any branches starting with release-) |
+| branch-script |       | No       | Yes     | No           | A **groovy** script that can be used to decide, if a branch is applicable for scanning.  This applies to any client custom lookups and other integrations.  The script is passed as a **"request"** object of the type **com.checkmarx.flow.dto.ScanRequest** and must return boolean (true/false).
+If this script is provided, it is used for all decisions associated with determining applicability for a branch event to be scanned.
+**A sample script is attached to this page. |
+| filter-severity |     | No       | Yes    | Yes           | The severity can be filtered during feedback (**High**, **Medium**, **Low**, **Informational**).  If no value is provided, all severity levels are applicable. |
+| filter-category |     | No       | Yes    | Yes           | The list of vulnerability types to be included with the results (**Stored_XSS**, **SQL_Injection**) as defined within Checkmarx.  If no value is provided, all categories are applicable. |
+| filter-cwe      |     | No       | Yes    | Yes           | The list of CWEs to be included with the results (**79**, **89**).  If no value is provided, all categories are applicable. |
+| filter-status   |     | No       | Yes    | Yes           | The available options are **Urgent** and **Confirmed**.  This only allows for filtering the results that have been confirmed/validated within Checkmarx. |
+| mitre-url       |     | No       | Yes    | Yes           | Provides a link in the issue body for **Jira**, **GitLab Issues** and **GitHub Issues** to help guide developers.  The link is not provided, if left empty or omitted. |
+| wiki-url        |     | No       | Yes    | Yes           | Provides a link in the issue body for **Jira**, **GitLab Issues** and **GitHub Issues** associated with internal program references (program/assessment methodology, remediation guidance, etc).  The link is not provided, if left empty or omitted. |
+| codebash-url    |     | No       | Yes    | Yes           | Provides a link in the issue body for **Jira**, **GitLab Issues** and **GitHub Issues**  associated with training. The link is titled **'Training'** and is not provided, if left empty or omitted. |
+| track-application-only | false | No* | Yes | Yes          |                                                                        |
+| web-hook-queue         | 100   | No* | Yes | No           | The maximum number of active scans initiated via WebHook at a given time.  Requests remain queued until a slot is free. |
+| scan-result-queue      | 4     | No* | Yes | Yes          | The maximum number of scan results being processed at the same time.  Requests remain queued until a slot is free.  As XML files can become large, it is important to limit the number that can be processed at the same time. |
+| break-build            | false | No* | No  | Yes          | A non-zero return code (10) is provide when any of the filtering criteria is met within scan results. |
+| http-connection-timeout | 30000 | No* | Yes | Yes         | Http client connection timeout setting.  Not applied for the Jira client. |
+| http-read-timeout | 120000      | No* | Yes | Yes         | Http client read timeout setting.  Not applied for the Jira client. |
+| mail              | enabled:false | No* | Yes | Yes       | SMTP configuration - host, port, username, password, enabled (false by default).  When enabled, email is a valid feedback channel, and an html template is used to provide result details. During WebHook execution, the email is sent to the list of committers in the push event.
+| auto-profile      | false         | No  | Yes | No        | During WebHook execution, language stats and files are gathered to help determine an appropriate preset to use.  By default, the profiling initially occurs only when a project is new/created for the first time.  Refer to [CxFlow Automated Code](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1345586126/CxFlow+Automated+Code+Profiling) Profiling for details.
+| always-profile    | false         | No  | Yes | No        | This enforces the auto-profile execution for each scan request regardless of whether the project is new or not. |
+| profiling-depth   | 1             | No  | Yes | No        | The folder depth that is inspected for file names during the profiling process, which means looking for specific file references, i.e. web.xml/Web.config |
+| profile-config    | CxProfile.json | No | Yes | No        | The file that contains the profile configuration mapping. |
+| scan-resubmit     | false          | No | Yes | Yes       | When **True**: If a scan is active for the same project, CxFlow cancels the active scan and submits a new scan. When **False**: If a scan is active for the same project, CxFlow does not submit a new scan. |
+| **checkmarx**     |                |    |     |           |                                                                          |
+
+
+
 
