@@ -536,4 +536,63 @@ Refer to the sample configuration above for the entire yaml structure.
 | incremental-threshold | 7 | No* | Yes | Yes (scan only) | The maximum number of days before a full scan is required |
 | offline | false | No* | No | Yes (parse only) | Use Table this only when parsing Checkmarx XML, this flag removes the dependency from Checkmarx APIs when parsing results.  This skips retrieving the issue description from Checkmarx. |
 
+### 9.0 Configuration Changes
+`checkmarx:`
+
+> `version: 9.0`
+
+> `username: xxxxx`
+
+> `password: xxxxx`
+
+> `client-id: resource_owner_client`
+
+> `client-secret: 014DF517-39D1-4453-B7B3-9930C563627C`
+
+> `scope: access_control_api sast_rest_api`
+
+> `base-url: http://cx.local`
+
+> `multi-tenant: true`
+
+> `configuration: Default Configuration`
+
+> `scan-preset: Checkmarx Default`
+
+> `team: /CxServer/Checkmarx/CxFlow`
+
+> `url: ${checkmarx.base-url}/cxrestapi`
+
+> `preserve-xml: true`
+
+> `incremental: true`
+
+> `#WSDL Config`
+
+> `portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx`
+
+> `#project-script: D:\\tmp\CxProject.groovy`
+
+> `#team-script: D:\\tmp\CxTeam.groovy`
+
+> `#exclude-files:`
+
+> `#exclude-folders:`
+
+**Note:**
+* Make sure to include **version: 9.0** (or higher) and **scope:  access_control_api sast_rest_api**
+* The Team path must include the unix path separator **/**, the path is for example defined as follows: **/CxServer/Checkmarx/CxFlow**
+
+### Filtering
+Filtering, as specified above, is available on the following criteria:
+* **Severity** → Severity from Checkmarx
+* **Category** → Vulnerability name within Checkmarx
+* **CWE** → CWE value from Checkmarx
+* **Status** → Urgent | Confirmed
+All values are case sensitive as per the output from Checkmarx (i.e. High severity, Stored_XSS, Confirmed)
+
+###Break Build
+The configuration can be set or overridden at execution time using the command line (`--cx-flow.break-build=true`) to exit the command line execution flow for a single project result or scan for results that meet the filter criteria.
+
+Note:  This does not apply to WebHooks or for batch cli execution (instance and team).  It only works, if one project result is processed.
 
