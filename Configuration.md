@@ -594,5 +594,116 @@ All values are case sensitive as per the output from Checkmarx (i.e. High severi
 ###Break Build
 The configuration can be set or overridden at execution time using the command line (`--cx-flow.break-build=true`) to exit the command line execution flow for a single project result or scan for results that meet the filter criteria.
 
-Note:  This does not apply to WebHooks or for batch cli execution (instance and team).  It only works, if one project result is processed.
+**Note**:  This does not apply to WebHooks or for batch cli execution (instance and team).  It only works, if one project result is processed.
+
+## WebHook Configuration
+Each repository type requires its own specific configuration block as defined below.  Each of these have available overrides that can be provided in the form of URL parameters or as a JSON configuration blob that is base64 encoded and provided as a url parameter (override=<XXXXXX>).
+
+WebHook scans are triggered based on the protected branches list. This configuration is under the config block
+
+For **Pull/Merge** - if a request is made to pull/merge code into one of the listed protected branches, CxFlow triggers the scan.  The pull/merge is commented with the filtered findings from Checkmarx. 
+
+For **Push**, the findings are published according to the specified bug-tracker in the main or overridden configuration - i.e. JSON/CSV/XML output or Jira defect.
+
+For additional information, refer to the workflow for [WebHooks](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1276019228/Cx+Flow+Workflows).
+
+### WebHook URL Parameters - Code
+
+`@RequestParam(value = "application", required = false) String application,`
+
+`@RequestParam(value = "branch", required = false) List<String> branch,`
+
+`@RequestParam(value = "severity", required = false) List<String> severity,`
+
+`@RequestParam(value = "cwe", required = false) List<String> cwe,`
+
+`@RequestParam(value = "category", required = false) List<String> category,`
+
+`@RequestParam(value = "project", required = false) String project,`
+
+`@RequestParam(value = "team", required = false) String team,`
+
+`@RequestParam(value = "status", required = false) List<String> status,`
+
+`@RequestParam(value = "assignee", required = false) String assignee,`
+
+`@RequestParam(value = "preset", required = false) String preset,`
+
+`@RequestParam(value = "incremental", required = false) Boolean incremental,`
+
+`@RequestParam(value = "exclude-files", required = false) List<String> excludeFiles,`
+
+`@RequestParam(value = "exclude-folders", required = false) List<String> excludeFolders,`
+
+`@RequestParam(value = "override", required = false) String override,`
+
+`@RequestParam(value = "bug", required = false) String bug,`
+
+`@RequestParam(value = "app-only", required = false) Boolean appOnlyTracking`
+
+### WebHook URL Override Parameters - Details
+These parameters are related to the WebHook URL parameters above.
+
+| Configuration | Description            |
+|---------------|------------------------|
+| application   | Override the application name, which is directly linked to Jira and other defect management implementations for tracking purposes. |
+| branch        | Override the protected branches that drive the scan.  For multiple branches, simply list the branch multiple times.  i.e. `branch=XXX&branch=YYYY` |
+| severity      | Override the severity filters.  For multiple severity simply list multiple times,  i.e. `severity=High&severity=Medium`    |
+| cwe           | Override the cwe filters.  For multiple cwe, simply list the cwe multiple times,  i.e. `cwe=89&cwe=79` |
+| category      | Override the category filters.  For multiple category, simply list category multiple times,  i.e. `category=Stored_XSS&category=SQL_Injection` |
+| project       | Override the project name that will be created/used in Checkmarx.  This allows for greater flexibility for incremental scan relating to pull requests,  i.e. use a standardized pull project name that is always used regardless of the branch - `?project=repo-pull` |
+| team          | Override the team within Checkmarx to use/create project under. |
+| status        | Override the status filters (Confirmed/Urgent)
+| assignee      | Override the assignee  |
+| preset        | Override the Checkmarx preset rules for scanning |
+| incremental   | Override incremental property to enable/disable incremental scan support |
+| exclude-files | Override file exclusions |
+| exclude-folders | Override folder exclusions |
+| override        | Override a complete **JSON** blob as defined below |
+| bug             | Override the default configured bug |
+| app-only | This forces Jira issues to be tracked according to the defined application / repo name, as opposed to defining uniqueness per namespace/repo/branch |
+
+**Note**:  Overrides are not required.  You only need it, if you want to override the global configuration specified from the main **application.yml**
+
+## Repository Configuration Blocks
+
+**Notes**:
+All the repository configurations have common elements such as:
+* **token** → api token for the repo, to gain access (typically personal access token for a service account)
+* **web-token** → CxFlow shared secret to be used when registering the webhook on the repo
+* **url** → base url for the repo
+* **api-url** → base url for the api endpoints for the repo
+* **block-merge** → boolean, determine if merge should be blocked while scan is completing in Checkmarx
+* **cx-summary-header** → Pull/Merge Markdown comment header for the Checkmarx Summary, if used
+* **cx-summary** → boolean, determine if the base Checkmarx Summary is displayed (unfiltered)
+* **flow-summary-header** → Pull/Merge Markdown comment header for the CxFlow Violation Summary, if used
+* **flow-summary** →  boolean, determine if the base CxFlow Violation Summary is displayed (filtered)
+* **detailed-header** → Pull/Merge Markdown comment header for the CxFlow details, if used
+* **detailed** →  boolean, determine if the detailed CxFlow results (vulnerability lines/files are displayed 
+
+### GitHub
+`github:`
+
+> `webhook-token: xxxx`
+
+> `token: xxxx`
+
+> `url: https://github.com`
+
+> `api-url: https://api.github.com/repos/`
+
+> `false-positive-label: false-positive`
+
+> `block-merge: true`
+
+> `detailed: false`
+
+| Configuration | Default | Description     |
+|---------------|---------|-----------------|
+| webhook-token |         | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates the request.  GitHub signs the request with this value, and the signature is validated on the receiving end. |
+| token         |         | The API token with access to the repository, with at least Read only access to the code, the ability to add comments to pull requests, and the ability to create GitHub Issues. |
+| url           |         | Main repo url for GitHub |
+| api-url       |         | The API endpoint for GitHub, which is a different context or potentially FQDN than the main repo url.
+| false-positive-label | false-positive | A label that can be defined within the GitHub Issue feedback that is used to ignore issues |
+| block-merge | false | When triggering scans based on PullRequest, this will create a new status of pending, which will block the merge ability until the scan is complete in Checkmarx. |
 
