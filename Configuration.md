@@ -47,8 +47,8 @@ If desired, the password can also be specified in the YAML configuration file:
 > > `password: passphrase`
 > > `algorithm: PBEWITHHMACSHA512ANDAES_256`
 
-**NOTE: Choose the algorithm appropriate for your deployment. This is a sample.
-Environment variables can be leveraged for injecting the required jasypt cli values specified above:**
+**NOTE**: Choose the algorithm appropriate for your deployment. This is a sample.
+Environment variables can be leveraged for injecting the required jasypt cli values specified above:
 
 `JASYPT_ENCRYPTOR.PASSWORD=passphrase`
 
