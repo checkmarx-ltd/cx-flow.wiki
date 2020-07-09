@@ -700,10 +700,223 @@ All the repository configurations have common elements such as:
 
 | Configuration | Default | Description     |
 |---------------|---------|-----------------|
-| webhook-token |         | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates the request.  GitHub signs the request with this value, and the signature is validated on the receiving end. |
+| webhook-token |         | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request.  GitHub signs the request with this value, and the signature is validated on the receiving end. |
 | token         |         | The API token with access to the repository, with at least Read only access to the code, the ability to add comments to pull requests, and the ability to create GitHub Issues. |
 | url           |         | Main repo url for GitHub |
 | api-url       |         | The API endpoint for GitHub, which is a different context or potentially FQDN than the main repo url.
 | false-positive-label | false-positive | A label that can be defined within the GitHub Issue feedback that is used to ignore issues |
 | block-merge | false | When triggering scans based on PullRequest, this will create a new status of pending, which will block the merge ability until the scan is complete in Checkmarx. |
 
+**Note**: A service account is required with access to the repositories that will be scanned, pull requests that will be commented on, and GitHub issues that will be created/updated.
+
+### GitLab
+`gitlab:`
+
+> `webhook-token: xxxx`
+
+> `token: xxxx`
+
+> `url: https://gitlab.com`
+
+> `api-url: https://gitlab.com/api/v4/`
+
+> `false-positive-label: false-positive`
+
+> `block-merge: true`
+
+
+| Configuration | Default | Description      |
+|---------------|---------|------------------|
+| webhook-token |         | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request. |
+| token         |         | This is the API token with access to the repository, with at least Read only access to code, the ability to add comments to pull requests, and the ability to create GitLab issues. |
+| url           |         | Main repo url for GitLab. |
+| api-url       |         | The API endpoint for GitLab, which serves a different context or potential FQDN than the main repo url. |
+| false-positive-label | false-positive | A label that can be defined within the GitLab Issue feedback to ignore issues |
+| block-merge   | false | When triggering scans based on Merge Request, the Merge request is marked as WIP in GitLab, which blocks the merge ability until the scan is complete in Checkmarx. |
+
+**Note**: A service account is required with access to the repositories that are going to be scanned, pull requests that are commented on, and GitLab issues that are created/updated.
+
+### Azure DevOps
+
+`azure:`
+
+> `webhook-token: cxflow:1234`
+
+> `token: xxxx`
+
+> `url: https://dev.azure.com/XXXXXX`
+
+> `issue-type: issue`
+
+> `api-version: 5.0`
+
+> `false-positive-label: false-positive`
+
+> `block-merge: true`
+
+> `closed-status: Closed`
+
+> `open-status: Active`
+
+| Configuration | Default | Description      |
+|---------------|---------|------------------|
+| webhook-token |         | **<user>:<token>** as defined when registering the event in ADO.  Used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request. |
+| token         |         | This is the API token with access to the repository. It has at least Read only access to code, the ability to add comments to pull requests, and the ability to create Azure WorkItems. |
+| url           |         | Main repo url for Azure DevOps, including high level namespace.  **Note**: this is only required when running from the command line and not for WebHooks. |
+| issue-type    | issue   | The WorkItem type within Azure, i.e. issue / impediment. |
+| issue-body    | description | The body to enter free text regarding the issue.  The default across various workItem types are **Description** or **System.Description**. |
+| app-tag-prefix        | app | Used for tracking existing issues.  Issues are tagged with this value, if **app** is provided (without namespace/repo/branch) | 
+| owner-tag-prefix      | owner | Used for tracking existing issues.  Issues are tagged with this value |
+| repo-tag-prefix       | repo  | Used for tracking existing issues.  Issues are tagged with this value |
+| branch-label-prefix   | branch | Used for tracking existing issues.  Issues are tagged with this value |
+| api-version           | 5.0    | Azure DevOps API version to use |
+| open-status           |        | Status when re-opening a a workItem |
+| closed-status          |        | Status when closing a workItem |
+| false-positive-label | false-positive | A label/tag that can be defined within the Azure Issue feedback being used to ignore issues. |
+| block-merge          | false | When triggering scans is based on pull request, this marks the Pull in blocked state until the scan is complete at Checkmarx. |
+
+**Note**: A service account is required with access to the repositories that are scanned, pull requests that are commented on, and Azure WorkItems that are created/updated.
+
+### Bitbucket (Cloud and Server)
+
+`bitbucket:`
+
+> `webhook-token`
+
+> `token: <user>:xxx`
+
+> `url: [http://api.bitbucket.org](http://api.bitbucket.org)`
+
+> `api-path: /2.0`
+
+| Configuration | Default | Description |
+|---------------|---------|-------------|
+| webhook-token |         | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request.  The Bitbucket cloud does not allow for a shared secret, therefore a URL parameter called token, must be provided in this case. |
+| token         |         | This is the API token with access to the repository with at least Read only access to code and the ability to add comments to pull requests.  BitBucket requires the **<user>:<token>** format in the configuration |
+| url           |         | [https://api.bitbucket.org](https://api.bitbucket.org) (URL for the Cloud BitBucket) |
+|               |         | [https://api.companyxyzbitbucket](https://api.companyxyzbitbucket) (URL for the BitBucket server is just the server hostname with **api.** prefixed) |
+| api-path      |         | The API URL path (appended to the URL) for BitBucket |
+
+**Note**: As mentioned in the prerequisites, a service account is required that has appropriate access to the repositories that will be scanned, pull requests that will be commented on, GitHub issues that will be created/updated.
+
+## JSON Config Override
+The sample below illustrates an override configuration in JSON format.  It has similarities with the YAML config blocks.  Its main use is to override cx-flow and Jira yaml configuration.
+
+`{`
+
+> `"application": "test app",`
+
+> `"branches": ["develop", "master"],`
+
+> `"incremental": true,`
+
+> `"scan_preset": "Checkmarx Default",`
+
+> `"exclude_folders": "tmp/",`
+
+> `"exclude_files": "*.tst",`
+
+> `"emails": ["xxxx@checkmarx.com"],`
+
+> `"filters" : {`
+
+> > `"severity": ["High", "Medium"],`
+
+> > `"cwe": ["79", "89"],`
+
+> > `"category": ["XSS_Reflected", "SQL_Injection"],`
+
+> > `"status": ["Confirmed", "New"]`
+
+> `},`
+
+> `"jira": {`
+
+> > `"project": "APPSEC",`
+
+> > `"issue_type": "Bug",`
+
+> > `"assignee": "admin",`
+
+> > `"opened_status": ["Open","Reopen"],`
+
+> > `"closed_status": ["Closed","Done"],`
+
+> > `"open_transition": "Reopen Issue",`
+
+> > `"close_transition": "Close Issue",`
+
+> > `"close_transition_field": "resolution",`
+
+> > `"close_transition_value": "Done",`
+
+> > `"priorities": {`
+
+> > > `"High": "High",`
+
+> > > `"Medium": "High",`
+
+> > > `"Low": "High"`
+
+> > `},`
+
+> > `"fields": [`
+
+> > > `{`
+
+> > > > `"type": "cx", //cx, static,  result`
+
+> > > > `"name": "xxx",`
+
+> > > > `"jira_field_name": "xxxx",`
+
+> > > > `"jira_field_type": "text", //security text | label | single-select | multi-select`
+
+> > > > `"jira_default_value": "xxx"`
+
+> > > `},`
+
+> > > `{`
+
+> > > > `"type": "result",`
+
+> > > > `"name": "xxx",`
+
+> > > > `"jira_field_name": "xxxx",`
+
+> > > > `"jira_field_type": "label"`
+
+> > > `},`
+
+> > > `{`
+
+> > > > `"type": "static",`
+
+> > > > `"name": "xxx",`
+
+> > > > `"jira_field_name": "xxxx",`
+
+> > > > `"jira_field_type": "label",`
+
+> > > > `"jira_default_value": "xxx"`
+
+> > > `}`
+
+> > `]`
+
+> `}`
+
+`}`
+
+
+## BugTrackers
+
+The following BugTrackers / Feedback Channels are currently available:
+* XML
+* JSON
+* CSV
+* GitLab
+* GitHub
+* Azure
+* Jira
+Refer to the [Bug Tracker documentation](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1276543114) for further information.
