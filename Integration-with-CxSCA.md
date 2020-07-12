@@ -43,7 +43,8 @@ This means that each vulnerabilityId with a different packageId has its own tick
 The following correlation exists between pull requests processed via GitHub and Jira:
 
 
-* **Red section**: 
+* **Red section**: There are two vulnerabilities, each with the same Id, but each one has a different package. Therefore two matching tickets are expected on the Jira side.
+* **Blue section**:There are four vulnerabilities, each with a different Id, but each one has the same package. Therefore four matching tickets are expected on the Jira side. 
 
 
 
