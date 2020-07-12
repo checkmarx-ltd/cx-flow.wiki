@@ -1,0 +1,50 @@
+CxSCA scans can be triggered based on WebHooks using CxFlow. 
+For instructions on registering CxFlow to WebHook, refer to [WebHook Registration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1277722692/WebHook+Registration?atlOrigin=eyJpIjoiZGZmOTc5NmMxMDcyNDIzZTkwM2FhZDY1MmE3YjI0NWQiLCJwIjoiYyJ9).
+
+## Adding the CxSCA Configuration
+Select the vulnerability scanner by adding the following property to the CxFlow section. You can choose to trigger a CxSAST scan a CxSCA scan or both. The example below has been set to trigger both CxSCA and CxSAST.
+
+`enabled-vulnerability-scanners:`
+> `- sca`
+> `- sast`
+
+In addition, add a CxSCA section with the following properties:
+
+`sca:`
+
+> `appUrl: [https://sca.scacheckmarx.com](https://sca.scacheckmarx.com)`
+
+> `apiUrl: [https://api.scacheckmarx.com](https://api.scacheckmarx.com)`
+
+> `accessControlUrl: [https://platform.checkmarx.net](https://platform.checkmarx.net)`
+
+> `tenant: your tenant name`
+
+> `username: userxx`
+
+> `password: pasxx`
+
+
+## Opening Tickets in Jira
+CxFlow can open Jira tickets according to the CxSCA scan results.
+Currently, CxFlow opens a limitation per vulnerability severity found in a package.
+
+**+++ The section below is till under development +++**
+
+CxFlow opens a separate ticket for each vulnerability type found in a package of a specific project.
+
+The ticket is structured as follows:
+<Severity> Risk Vulnerability:  <**vulnerabilityId**> in <**package name and version**> @ <**Repo.branch**>
+
+CxFlow SCA scans Jira's tickets based on both **vulnerabilityId & PackageId**.
+
+This means that each vulnerabilityId with a different packageId has its own ticket.
+
+The following correlation exists between pull requests processed via GitHub and Jira:
+
+
+* **Red section**: 
+
+
+
+
