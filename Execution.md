@@ -87,9 +87,9 @@ java -jar cx-flow-<ver>.jar  \
 `java -jar cx-flow-<ver>.jar --batch --cx-team="CxServer\SP\Checkmarx\development"`
 
 ### Single Project
-`java -jar cx-flow-<ver>.jar \`
 
 ```
+java -jar cx-flow-<ver>.jar \
 --project \
 --cx-team="CxServer\SP\Checkmarx\Test" \
 --cx-project="riches-master" \
