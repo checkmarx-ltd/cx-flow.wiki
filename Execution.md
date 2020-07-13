@@ -11,45 +11,32 @@ The relevant configuration is determined by the **application.yml** file that re
 ### Docker
 The CxFlow docker images on Docker Hub [checkmarxts/cxflow](https://hub.docker.com/r/checkmarxts/cxflow) contain the latest and previous versions of CxFlow.
 
-`docker pull checkmarxts/cxflow`
-`docker run --env-file=.checkmarx --name=cxflow --detach -p <host port>:8080 checkmarxts/cxflow`
+```
+docker pull checkmarxts/cxflow
+docker run --env-file=.checkmarx --name=cxflow --detach -p <host port>:8080 checkmarxts/cxflow`
+```
 
 The env-file provides the necessary overrides during the bootstrap process - urls, credentials, etc - sample below.
-Alternatively on *Unix hosts, you can use --env-file <(env)` to move the entire environment from the host into the Docker container.
-
-`BITBUCKET_TOKEN=<user>:<token>`
-
-`BITBUCKET_URL=http://xxxxxx:7990`
-
-`BITBUCKET_API_PATH=/rest/api/1.0/`
-
-`BITBUCKET_WEBHOOK_TOKEN=XXXXXXX`
-
-`CHECKMARX_BASE_URL=https://xxxxxxxx`
-
-`CHECKMARX_CLIENT_SECRET=XXXXXXXXXX`
-
-`CHECKMARX_PASSWORD=XXXXXXXX`
-
-`CHECKMARX_USERNAME=XXXXXXXX`
-
-`CHECKMARX_TEAM=\CxServer\SP\Checkmarx`
-
-`GITHUB_TOKEN=XXXXXXXXXXXXXX`
-
-`GITHUB_WEBHOOK_TOKEN=XXXXXXXX`
-
-`GITLAB_TOKEN=XXXXXXXX`
-
-`GITLAB_WEBHOOK_TOKEN=XXXXXXXX`
-
-`JIRA_TOKEN=XXXXXXX`
-
-`JIRA_USERNAME=XXXXXX`
-
-`JIRA_URL=https://XXXXXXXXX`
-
-`JIRA_PROJECT=SS`
+In addition, you can use --env-file <(env)` on *Unix hosts to move the entire environment from the host into the Docker container.
+```
+BITBUCKET_TOKEN=<user>:<token>
+BITBUCKET_URL=http://xxxxxx:7990
+BITBUCKET_API_PATH=/rest/api/1.0/
+BITBUCKET_WEBHOOK_TOKEN=XXXXXXX
+CHECKMARX_BASE_URL=https://xxxxxxxx
+CHECKMARX_CLIENT_SECRET=XXXXXXXXXX
+CHECKMARX_PASSWORD=XXXXXXXX
+CHECKMARX_USERNAME=XXXXXXXX
+CHECKMARX_TEAM=\CxServer\SP\Checkmarx
+GITHUB_TOKEN=XXXXXXXXXXXXXX
+GITHUB_WEBHOOK_TOKEN=XXXXXXXX
+GITLAB_TOKEN=XXXXXXXX
+GITLAB_WEBHOOK_TOKEN=XXXXXXXX
+JIRA_TOKEN=XXXXXXX
+JIRA_USERNAME=XXXXXX
+JIRA_URL=https://XXXXXXXXX
+JIRA_PROJECT=SS
+```
 
 **Note**:  In order to highly customize the yaml configuration for CxFlow in a Docker environment, use this docker image as a base and add custom configuration.  Alternatively build from source (Docker files are found in the git repository).
 
@@ -80,21 +67,17 @@ CxFlow can be integrated via command line using several ways. The table below li
 | `blocksysexit` | Optional: Mainly for build/test purposes. Avoid `System.exit()` in the code and exit with java exception |
 
 ### Parse
-`java -jar cx-flow-<ver>.jar  \`
 
-`--parse \`
-
-`--namespace=checkmarx \`
-
-`--repo-name=Riches.NET \`
-
-`--repo-url=https://github.com/xxxx/xxxx.git \`
-
-`--branch=master \`
-
-`--app=ABC \`
-
-`--f=Checkmarx/Reports/ScanReport.xml`
+```
+java -jar cx-flow-<ver>.jar  \
+--parse \
+--namespace=checkmarx \
+--repo-name=Riches.NET \
+--repo-url=https://github.com/xxxx/xxxx.git \
+--branch=master \
+--app=ABC \
+--f=Checkmarx/Reports/ScanReport.xml
+```
 
 ### Batch
 #### Entire Instance
@@ -106,16 +89,16 @@ CxFlow can be integrated via command line using several ways. The table below li
 ### Single Project
 `java -jar cx-flow-<ver>.jar \`
 
-`--project \`
-
-`--cx-team="CxServer\SP\Checkmarx\Test" \`
-
-`--cx-project="riches-master" \`
-
-`--app=AppName`
+```
+--project \
+--cx-team="CxServer\SP\Checkmarx\Test" \
+--cx-project="riches-master" \
+--app=AppName
+```
 
 ### Docker
-`docker pull checkmarxts/cxflow`
 
-`docker run checkmarxts/cxflow <applicable parameters>`
-
+```
+docker pull checkmarxts/cxflow
+docker run checkmarxts/cxflow <applicable parameters>
+```
