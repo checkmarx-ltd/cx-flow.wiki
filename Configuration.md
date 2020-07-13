@@ -3,17 +3,17 @@
 * External Scripting
 * Main (Global) Properties
 * Configuration Definitions
-> * 9.0 Configuration Changes
-> * Filtering
-> * Break build
+  * 9.0 Configuration Changes
+  * Filtering
+  * Break build
 * WebHook Configuration
-> * WebHook URL Parameters - Code
-> * WebHook URL Override Parameters - Details (related to above)
+  * WebHook URL Parameters - Code
+  * WebHook URL Override Parameters - Details (related to above)
 * Repository configuration blocks
-> * GitHub
-> * GitLab
-> * Azure DevOps
-> * Bitbucket (Cloud and Server)
+  * GitHub
+  * GitLab
+  * Azure DevOps
+  * Bitbucket (Cloud and Server)
 * JSON Config Override
 * BugTrackers
 
@@ -54,20 +54,19 @@ jasypt:
 
 **NOTE**: Choose the algorithm appropriate for your deployment. This is a sample.
 Environment variables can be leveraged for injecting the required jasypt cli values specified above:
-
-`JASYPT_ENCRYPTOR.PASSWORD=passphrase`
-
-`JASYPT_ENCRYPTOR.ALGORITHM=PBEWITHHMACSHA512ANDAES_256`
-
+```
+JASYPT_ENCRYPTOR.PASSWORD=passphrase
+JASYPT_ENCRYPTOR.ALGORITHM=PBEWITHHMACSHA512ANDAES_256
+```
 To create encrypted text, use the following command line to produce a base-64 encoded string:
-
-`java -cp <cx-flow.jar> -Dloader.main=org.jasypt.intf.cli.JasyptPBEStringEncryptionCLI  org.springframework.boot.loader.PropertiesLauncher ivGeneratorClassName=org.jasypt.iv.RandomIvGenerator input="stuff to encrypt goes here" password=passphrase algorithm=PBEWITHHMACSHA512ANDAES_256`
-
+```
+java -cp <cx-flow.jar> -Dloader.main=org.jasypt.intf.cli.JasyptPBEStringEncryptionCLI  org.springframework.boot.loader.PropertiesLauncher ivGeneratorClassName=org.jasypt.iv.RandomIvGenerator input="stuff to encrypt goes here" password=passphrase algorithm=PBEWITHHMACSHA512ANDAES_256
+```
 Encrypted values can be assigned to fields in the YAML configuration file using the format **ENC(<base-64 encoded ciphertext>)**.  Example:
-
-`jira:`
-> `token: ENC(r2Q0H31voNvp4NWHQ3bSkNzxmguHnHe/fuA+JiJ6DeOt8Fbzcslm6Hlly78dm6RONSaL8lGywG5atPC0xzyCsA==)`
-
+```
+jira:
+   token: ENC(r2Q0H31voNvp4NWHQ3bSkNzxmguHnHe/fuA+JiJ6DeOt8Fbzcslm6Hlly78dm6RONSaL8lGywG5atPC0xzyCsA==)
+```
 ## External Scripting
 There are places where a custom **groovy** script can be used while executing CxFlow.  These include:
 * Deciding which branch is applicable for scanning (Sample script attached to this page)
@@ -79,395 +78,209 @@ For additional information, refer to the configuration options below.
 
 ### Application Properties Sample
 
-`server:`
+```
+server:
+  port: ${PORT:8080}
 
-> `port: ${PORT:8080}`
+logging:
+  file: flow.log
 
+cx-flow:
+  contact: admin@cx.com
+  bug-tracker: Json
+  bug-tracker-impl:
+    - CxXml
+    - Csv
+    - Json
+    - GitLab
+    - GitHub
+    - Azure
+    - Rally
+  branches:
+    - develop
+    - master
+    - release`-\w+ # regular expressions supported. If branch-script is provided, this is ignored. branch-script: D:\\tmp\Branch.groovy #default empty/not used
+  filter-severity:
+    - High
+  filter-category:
+    - Stored_XSS
+    - SQL_Injection
+  filter-cwe:
+    - 89
+    - 79
+  filter-status:
+    - New
+    - Confirmed
+  mitre-url: https://cwe.mitre.org/data/definitions/%s.html
+  wiki-url: https://checkmarx.atlassian.net/wiki/spaces/AS/pages/79462432/Remediation+Guidance
+  codebash-url: https://cxa.codebashing.com/courses/
+  track-application-only: false
+  web-hook-queue: 20
+  scan-result-queue: 8
+  break-build: false
+  scan-resubmit: false
+  http-connection-timeout: xxx #milliseconds - default 30000
+  http-read-timeout: xxx #milliseconds - default 120000
+  mail:
+     host: smtp.gmail.com
+     port: 587
+     username: xxx
+     password: xxx
+     enabled: true
+
+checkmarx:
+  username: xxx
+  password: xxx
+  client-secret: xxx
+  base-url: https://cx.aws.checkmarx.com
+  multi-tenant: true
+  scan-preset: Checkmarx Default
+  configuration: Default Configuration
+  team: \CxServer\SP\Machina
+  scan-timeout: 120 #Webhook and --scan command line only, number of minutes
+  jira-project-field: jira-project
+  jira-issuetype-field: jira-issuetype
+  jira-custom-field: jira-fields
+  jira-assignee-field: jira-assignee
+  preserve-xml: true
+  url: ${checkmarx.base-url}/cxrestapi
+#WSDL Config
+  portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
+  sdk-url: ${checkmarx.base-url}/cxwebinterface/SDK/CxSDKWebService.asmx
+  portal-wsdl: ${checkmarx.base-url}/Portal/CxWebService.asmx?wsdl
+  sdk-wsdl: ${checkmarx.base-url}/SDK/CxSDKWebService.asmx?wsdl
+  project-script: D:\\tmp\CxProject.groovy #default empty/not used
+  team-script: D:\\tmp\CxTeam.groovy #default empty/not used
+
+github:
+  webhook-token: XXXXX
+  token: XXXXX
+  url: https://github.com
+  api-url: https://api.github.com/repos/
+  false-positive-label: false-positive
+  block-merge: true
+  cx-summary-header: Checkmarx Scan Summary
+  cx-summary: true #default false if not provided
+  flow-summary-header: Violation Summary
+  flow-summary: true #default true if not provided
+  detailed-header: Details
+  detailed: true #default true if not provided
+
+gitlab:
+  webhook-token: XXXXX
+  token: XXXXX
+  url: https://gitlab.com
+  api-url: https://gitlab.com/api/v4/
+  false-positive-label: false-positive
+  block-merge: true
  
-`logging:`
-
-> `file: flow.log`
-
-
-`cx-flow:`
-
-> `contact: admin@cx.com`
-
-> `bug-tracker: Json`
-
-> `bug-tracker-impl:`
-
-> > `- CxXml`
-
-> > `- Csv`
-
-> > `- Json`
-
-> > `- GitLab`
-
-> > `- GitHub`
-
-> > `- Azure`
-
-> > `- Rally`
-
-> `branches:`
-
-> > `- develop`
-
-> > `- master`
-
-> > `- release`-\w+ # regular expressions supported. If branch-script is provided, this is ignored. branch-script: D:\\tmp\Branch.groovy #default empty/not used`
-
-> `filter-severity:`
-
-> > `- High`
-
-> `filter-category:`
-
-> > `- Stored_XSS`
-
-> > `- SQL_Injection`
-
-> `filter-cwe:`
-
-> > `- 89`
-
-> > `- 79`
-
-> `filter-status:`
-
-> > `- New`
-
-> > `- Confirmed`
-
-> `mitre-url: https://cwe.mitre.org/data/definitions/%s.html`
-
-> `wiki-url: https://checkmarx.atlassian.net/wiki/spaces/AS/pages/79462432/Remediation+Guidance`
-
-> `codebash-url: https://cxa.codebashing.com/courses/`
-
-> `track-application-only: false`
-
-> `web-hook-queue: 20`
-
-> `scan-result-queue: 8`
-
-> `break-build: false`
-
-> `scan-resubmit: false`
-
-> `http-connection-timeout: xxx #milliseconds - default 30000`
-
-> `http-read-timeout: xxx #milliseconds - default 120000`
-
-
-> `mail:`
-
-> > `host: smtp.gmail.com`
-
-> > `port: 587`
-
-> > `username: xxx`
-
-> > `password: xxx`
-
-> > `enabled: true`
-
-
-`checkmarx:`
-
-> `username: xxx`
-
-> `password: xxx`
-
-> `client-secret: xxx`
-
-> `base-url: https://cx.aws.checkmarx.com`
-
-> `multi-tenant: true`
-
-> `scan-preset: Checkmarx Default`
-
-> `configuration: Default Configuration`
-
-> `team: \CxServer\SP\Machina`
-
-> `scan-timeout: 120 #Webhook and --scan command line only, number of minutes`
-
-> `jira-project-field: jira-project`
-
-> `jira-issuetype-field: jira-issuetype`
-
-> `jira-custom-field: jira-fields`
-
-> `jira-assignee-field: jira-assignee`
-
-> `preserve-xml: true`
-
-> `url: ${checkmarx.base-url}/cxrestapi`
-
-`#WSDL Config`
-
-> `portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx`
-
-> `sdk-url: ${checkmarx.base-url}/cxwebinterface/SDK/CxSDKWebService.asmx`
-
-> `portal-wsdl: ${checkmarx.base-url}/Portal/CxWebService.asmx?wsdl`
-
-> `sdk-wsdl: ${checkmarx.base-url}/SDK/CxSDKWebService.asmx?wsdl`
-
-> `project-script: D:\\tmp\CxProject.groovy #default empty/not used`
-
-> `team-script: D:\\tmp\CxTeam.groovy #default empty/not used`
-
+bitbucket:
+  webhook-token: XXXXX
+  token: XXXXX
+  url: https://api.bitbucket.org
+  api-path: /2.0
+  false-positive-label: false-positive
  
-`github:`
-
-> `webhook-token: XXXXX`
-
-> `token: XXXXX`
-
-> `url: https://github.com`
-
-> `api-url: https://api.github.com/repos/`
-
-> `false-positive-label: false-positive`
-
-> `block-merge: true`
-
-> `cx-summary-header: Checkmarx Scan Summary`
-
-> `cx-summary: true #default false if not provided`
-
-> `flow-summary-header: Violation Summary`
-
-> `flow-summary: true #default true if not provided`
-
-> `detailed-header: Details`
-
-> `detailed: true #default true if not provided`
-
+azure:
+  webhook-token: xxxx
+  token: xxxx
+  url: https://dev.azure.com
+  issue-type: issue
+  api-version: 5.0
+  false-positive-label: false-positive
+  #block-merge: true
  
-`gitlab:`
+rally:
+  token: xxxx
+  rally-project-id: xxxx
+  rally-workspace-id: xxxx
+  url: https://rallydev.com
+  api-url: https://rally1.rallydev.com/slm/webservice/v2.0
 
-> `webhook-token: XXXXX`
+jira:
+  url: https://xxxx.atlassian.net
+  username: XXXXX
+  token: XXXXX
+  project: <JIRA PROJECT>
+  issue-type: <JIRA ISSUE TYPE>
+  priorities:
+     Critical: Highest
+     High: High
+     Medium: Medium
+     ow: Low
+     informational: Lowest
+  open-transition: In Review
+  close-transition: Done
+  open-status:
+     - To Do
+     - In Progress
+     - In Review
+     - closed-status:
+     - Done
+ fields:
+     - type: result
+       name: application
+       jira-field-name: Application
+       jira-field-type: label
+     - type: result
+       name: cve
+       jira-field-name: CVEs
+       jira-field-type: label
+     - type: result
+       name: cwe
+       jira-field-name: CWEs
+       jira-field-type: label
+     - type: result
+       name: category
+       jira-field-name: Category
+       jira-field-type: label
+     - type: result
+       name: loc
+       jira-field-name: LOC
+       jira-field-type: label
+       jira-default-value: XXXXX
 
-> `token: XXXXX`
-
-> `url: https://gitlab.com`
-
-> `api-url: https://gitlab.com/api/v4/`
-
-> `false-positive-label: false-positive`
-
-> `block-merge: true`
-
+json:
+  file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].json"
+  data-folder: "C:\\tmp"
  
-`bitbucket:`
-
-> `webhook-token: XXXXX`
-
-> `token: XXXXX`
-
-> `url: https://api.bitbucket.org`
-
-> `api-path: /2.0`
-
-> `false-positive-label: false-positive`
-
- 
-`azure:`
-
-> `webhook-token: xxxx`
-
-> `token: xxxx`
-
-> `url: https://dev.azure.com`
-
-> `issue-type: issue`
-
-> `api-version: 5.0`
-
-> `false-positive-label: false-positive`
-
-> `#block-merge: true`
-
- 
-`rally:`
-
-> `token: xxxx`
-
-> `rally-project-id: xxxx`
-
-> `rally-workspace-id: xxxx`
-
-> `url: https://rallydev.com`
-
-> `api-url: https://rally1.rallydev.com/slm/webservice/v2.0`
-
- 
-`jira:`
-
-> `url: https://xxxx.atlassian.net`
-
-> `username: XXXXX`
-
-> `token: XXXXX`
-
-> `project: <JIRA PROJECT>`
-
-> `issue-type: <JIRA ISSUE TYPE>`
-
-> `priorities:`
-
-> > `Critical: Highest`
-
-> > `High: High`
-
-> > `Medium: Medium`
-
-> > `Low: Low`
-
-> > `informational: Lowest`
-
-> `open-transition: In Review`
-
-> `close-transition: Done`
-
-> `open-status:`
-
-> > `- To Do`
-
-> > `- In Progress`
-
-> > `- In Review`
-
-> `closed-status:`
-
-> > `- Done`
-
-> `fields:`
-
-> > `- type: result`
-
-> > > `name: application`
-
-> > > `jira-field-name: Application`
-
-> > > `jira-field-type: label`
-
-> > `- type: result`
-
-> > > `name: cve`
-
-> > > `jira-field-name: CVEs`
-
-> > > `jira-field-type: label`
-
-> > `- type: result`
-
-> > > `name: cwe`
-
-> > > `jira-field-name: CWEs`
-
-> > > `jira-field-type: label`
-
-> > `- type: result`
-
-> > > `name: category`
-
-> > > `jira-field-name: Category`
-
-> > > `jira-field-type: label`
-
-> > `- type: result`
-
-> > > `name: loc`
-
-> > > `jira-field-name: LOC`
-
-> > > `jira-field-type: label`
-
-> > > `jira-default-value: XXXXX`
- 
-
-`json:`
-
-> `file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].json"`
-
-> `data-folder: "C:\\tmp"`
-
- 
-`cx-xml:`
-
-> `file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].xml"`
-
-> `data-folder: "C:\\tmp"`
-
- 
-`csv:`
-
-> `file-name-format: "[TEAM]-[PROJECT]-[TIME].csv"`
-
-> `data-folder: "C:\\tmp"`
-
-> `include-header: true`
-
-> `fields:`
-
-> > `- header: Customer field (Application)`
-
-> > > `name: application`
-
-> > > `default-value: unknown`
-
-> > `- header: Primary URL`
-
-> > > `name: static`
-
-> > > `default-value: ${tmp.url}`
-
-> > `- header: severity`
-
-> > > `name: severity`
-
-> > `- header: Vulnerability ID`
-
-> > > `name: summary`
-
-> > > `prefix: "[APP]:"`
-
-> > `- header: file`
-
-> > > `name: filename`
-
-> > `- header: Vulnerability ID`
-
-> > > `name: summary`
-
-> > `- header: Vulnerability Name`
-
-> > > `name: category`
-
-> > `- header: Category ID`
-
-> > > `name: cwe`
-
-> > `- header: Description`
-
-> > > `name: summary`
-
-> > > `prefix: "*"`
-
-> > > `postfix: "*"`
-
-> > `- header: Severity`
-
-> > > `name: severity`
-> `- header: recommendation`
-
-> > > `name: recommendation`
+cx-xml:
+  file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].xml"
+  data-folder: "C:\\tmp"
+
+csv:
+  file-name-format: "[TEAM]-[PROJECT]-[TIME].csv"
+  data-folder: "C:\\tmp"
+  include-header: true
+  fields:
+     - header: Customer field (Application)
+       name: application
+       default-value: unknown
+     - header: Primary URL
+       name: static
+       default-value: ${tmp.url}
+     - header: severity
+       name: severity
+     - header: Vulnerability ID
+       name: summary
+       prefix: "[APP]:"
+     - header: file
+       name: filename
+     - header: Vulnerability ID
+       name: summary
+     - header: Vulnerability Name
+       name: category
+     - header: Category ID
+       name: cwe
+     - header: Description
+       name: summary
+       prefix: "*"
+       postfix: "*"
+     - header: Severity
+       name: severity
+     - header: recommendation
+       name: recommendation
+```
 
 ## Configuration Definitions
 Refer to the sample configuration above for the entire yaml structure.
@@ -542,48 +355,29 @@ Refer to the sample configuration above for the entire yaml structure.
 | offline | false | No* | No | Yes (parse only) | Use Table this only when parsing Checkmarx XML, this flag removes the dependency from Checkmarx APIs when parsing results.  This skips retrieving the issue description from Checkmarx. |
 
 ### 9.0 Configuration Changes
-`checkmarx:`
-
-> `version: 9.0`
-
-> `username: xxxxx`
-
-> `password: xxxxx`
-
-> `client-id: resource_owner_client`
-
-> `client-secret: 014DF517-39D1-4453-B7B3-9930C563627C`
-
-> `scope: access_control_api sast_rest_api`
-
-> `base-url: http://cx.local`
-
-> `multi-tenant: true`
-
-> `configuration: Default Configuration`
-
-> `scan-preset: Checkmarx Default`
-
-> `team: /CxServer/Checkmarx/CxFlow`
-
-> `url: ${checkmarx.base-url}/cxrestapi`
-
-> `preserve-xml: true`
-
-> `incremental: true`
-
-> `#WSDL Config`
-
-> `portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx`
-
-> `#project-script: D:\\tmp\CxProject.groovy`
-
-> `#team-script: D:\\tmp\CxTeam.groovy`
-
-> `#exclude-files:`
-
-> `#exclude-folders:`
-
+```
+checkmarx:
+   version: 9.0
+   username: xxxxx
+   password: xxxxx
+   client-id: resource_owner_client
+   client-secret: 014DF517-39D1-4453-B7B3-9930C563627C
+   scope: access_control_api sast_rest_api
+   base-url: http://cx.local
+   multi-tenant: true
+   configuration: Default Configuration
+   scan-preset: Checkmarx Default
+   team: /CxServer/Checkmarx/CxFlow
+   url: ${checkmarx.base-url}/cxrestapi
+   preserve-xml: true
+   incremental: true
+   #WSDL Config
+   portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
+   #project-script: D:\\tmp\CxProject.groovy
+   #team-script: D:\\tmp\CxTeam.groovy
+   #exclude-files:
+   #exclude-folders:
+```
 **Note:**
 * Make sure to include **version: 9.0** (or higher) and **scope:  access_control_api sast_rest_api**
 * The Team path must include the unix path separator **/**, the path is for example defined as follows: **/CxServer/Checkmarx/CxFlow**
@@ -613,38 +407,24 @@ For **Push**, the findings are published according to the specified bug-tracker 
 For additional information, refer to the workflow for [WebHooks](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1276019228/Cx+Flow+Workflows).
 
 ### WebHook URL Parameters - Code
-
-`@RequestParam(value = "application", required = false) String application,`
-
-`@RequestParam(value = "branch", required = false) List<String> branch,`
-
-`@RequestParam(value = "severity", required = false) List<String> severity,`
-
-`@RequestParam(value = "cwe", required = false) List<String> cwe,`
-
-`@RequestParam(value = "category", required = false) List<String> category,`
-
-`@RequestParam(value = "project", required = false) String project,`
-
-`@RequestParam(value = "team", required = false) String team,`
-
-`@RequestParam(value = "status", required = false) List<String> status,`
-
-`@RequestParam(value = "assignee", required = false) String assignee,`
-
-`@RequestParam(value = "preset", required = false) String preset,`
-
-`@RequestParam(value = "incremental", required = false) Boolean incremental,`
-
-`@RequestParam(value = "exclude-files", required = false) List<String> excludeFiles,`
-
-`@RequestParam(value = "exclude-folders", required = false) List<String> excludeFolders,`
-
-`@RequestParam(value = "override", required = false) String override,`
-
-`@RequestParam(value = "bug", required = false) String bug,`
-
-`@RequestParam(value = "app-only", required = false) Boolean appOnlyTracking`
+```
+@RequestParam(value = "application", required = false) String application,
+@RequestParam(value = "branch", required = false) List<String> branch,
+@RequestParam(value = "severity", required = false) List<String> severity,
+@RequestParam(value = "cwe", required = false) List<String> cwe,
+@RequestParam(value = "category", required = false) List<String> category,
+@RequestParam(value = "project", required = false) String project,
+@RequestParam(value = "team", required = false) String team,
+@RequestParam(value = "status", required = false) List<String> status,
+@RequestParam(value = "assignee", required = false) String assignee,
+@RequestParam(value = "preset", required = false) String preset,
+@RequestParam(value = "incremental", required = false) Boolean incremental,
+@RequestParam(value = "exclude-files", required = false) List<String> excludeFiles,
+@RequestParam(value = "exclude-folders", required = false) List<String> excludeFolders,
+@RequestParam(value = "override", required = false) String override,
+@RequestParam(value = "bug", required = false) String bug,
+@RequestParam(value = "app-only", required = false) Boolean appOnlyTracking
+```
 
 ### WebHook URL Override Parameters - Details
 These parameters are related to the WebHook URL parameters above.
@@ -687,21 +467,16 @@ All the repository configurations have common elements such as:
 * **detailed** →  boolean, determine if the detailed CxFlow results (vulnerability lines/files are displayed 
 
 ### GitHub
-`github:`
-
-> `webhook-token: xxxx`
-
-> `token: xxxx`
-
-> `url: https://github.com`
-
-> `api-url: https://api.github.com/repos/`
-
-> `false-positive-label: false-positive`
-
-> `block-merge: true`
-
-> `detailed: false`
+```
+github:
+   webhook-token: xxxx
+   token: xxxx
+   url: https://github.com
+   api-url: https://api.github.com/repos/
+   false-positive-label: false-positive
+   block-merge: true
+   detailed: false
+```
 
 | Configuration | Default | Description     |
 |---------------|---------|-----------------|
@@ -715,20 +490,15 @@ All the repository configurations have common elements such as:
 **Note**: A service account is required with access to the repositories that will be scanned, pull requests that will be commented on, and GitHub issues that will be created/updated.
 
 ### GitLab
-`gitlab:`
-
-> `webhook-token: xxxx`
-
-> `token: xxxx`
-
-> `url: https://gitlab.com`
-
-> `api-url: https://gitlab.com/api/v4/`
-
-> `false-positive-label: false-positive`
-
-> `block-merge: true`
-
+```
+gitlab:
+   webhook-token: xxxx
+   token: xxxx
+   url: https://gitlab.com
+   api-url: https://gitlab.com/api/v4/
+   false-positive-label: false-positive
+   block-merge: true
+```
 
 | Configuration | Default | Description      |
 |---------------|---------|------------------|
@@ -742,26 +512,18 @@ All the repository configurations have common elements such as:
 **Note**: A service account is required with access to the repositories that are going to be scanned, pull requests that are commented on, and GitLab issues that are created/updated.
 
 ### Azure DevOps
-
-`azure:`
-
-> `webhook-token: cxflow:1234`
-
-> `token: xxxx`
-
-> `url: https://dev.azure.com/XXXXXX`
-
-> `issue-type: issue`
-
-> `api-version: 5.0`
-
-> `false-positive-label: false-positive`
-
-> `block-merge: true`
-
-> `closed-status: Closed`
-
-> `open-status: Active`
+```
+azure:
+   webhook-token: cxflow:1234
+   token: xxxx
+   url: https://dev.azure.com/XXXXXX
+   issue-type: issue
+   api-version: 5.0
+   false-positive-label: false-positive
+   block-merge: true
+   closed-status: Closed
+   open-status: Active
+```
 
 | Configuration | Default | Description      |
 |---------------|---------|------------------|
@@ -783,16 +545,13 @@ All the repository configurations have common elements such as:
 **Note**: A service account is required with access to the repositories that are scanned, pull requests that are commented on, and Azure WorkItems that are created/updated.
 
 ### Bitbucket (Cloud and Server)
-
-`bitbucket:`
-
-> `webhook-token`
-
-> `token: <user>:xxx`
-
-> `url: [http://api.bitbucket.org](http://api.bitbucket.org)`
-
-> `api-path: /2.0`
+```
+bitbucket:
+   webhook-token
+   token: <user>:xxx
+   url: [http://api.bitbucket.org](http://api.bitbucket.org)
+   api-path: /2.0
+```
 
 | Configuration | Default | Description |
 |---------------|---------|-------------|
@@ -807,112 +566,61 @@ All the repository configurations have common elements such as:
 ## JSON Config Override
 The sample below illustrates an override configuration in JSON format.  It has similarities with the YAML config blocks.  Its main use is to override cx-flow and Jira yaml configuration.
 
-`{`
-
-> `"application": "test app",`
-
-> `"branches": ["develop", "master"],`
-
-> `"incremental": true,`
-
-> `"scan_preset": "Checkmarx Default",`
-
-> `"exclude_folders": "tmp/",`
-
-> `"exclude_files": "*.tst",`
-
-> `"emails": ["xxxx@checkmarx.com"],`
-
-> `"filters" : {`
-
-> > `"severity": ["High", "Medium"],`
-
-> > `"cwe": ["79", "89"],`
-
-> > `"category": ["XSS_Reflected", "SQL_Injection"],`
-
-> > `"status": ["Confirmed", "New"]`
-
-> `},`
-
-> `"jira": {`
-
-> > `"project": "APPSEC",`
-
-> > `"issue_type": "Bug",`
-
-> > `"assignee": "admin",`
-
-> > `"opened_status": ["Open","Reopen"],`
-
-> > `"closed_status": ["Closed","Done"],`
-
-> > `"open_transition": "Reopen Issue",`
-
-> > `"close_transition": "Close Issue",`
-
-> > `"close_transition_field": "resolution",`
-
-> > `"close_transition_value": "Done",`
-
-> > `"priorities": {`
-
-> > > `"High": "High",`
-
-> > > `"Medium": "High",`
-
-> > > `"Low": "High"`
-
-> > `},`
-
-> > `"fields": [`
-
-> > > `{`
-
-> > > > `"type": "cx", //cx, static,  result`
-
-> > > > `"name": "xxx",`
-
-> > > > `"jira_field_name": "xxxx",`
-
-> > > > `"jira_field_type": "text", //security text | label | single-select | multi-select`
-
-> > > > `"jira_default_value": "xxx"`
-
-> > > `},`
-
-> > > `{`
-
-> > > > `"type": "result",`
-
-> > > > `"name": "xxx",`
-
-> > > > `"jira_field_name": "xxxx",`
-
-> > > > `"jira_field_type": "label"`
-
-> > > `},`
-
-> > > `{`
-
-> > > > `"type": "static",`
-
-> > > > `"name": "xxx",`
-
-> > > > `"jira_field_name": "xxxx",`
-
-> > > > `"jira_field_type": "label",`
-
-> > > > `"jira_default_value": "xxx"`
-
-> > > `}`
-
-> > `]`
-
-> `}`
-
-`}`
-
+```
+{
+   "application": "test app",
+   "branches": ["develop", "master"],
+   "incremental": true,
+   "scan_preset": "Checkmarx Default",
+   "exclude_folders": "tmp/",
+   "exclude_files": "*.tst",
+   "emails": ["xxxx@checkmarx.com"],
+   "filters" : {
+     "severity": ["High", "Medium"],
+     "cwe": ["79", "89"],
+     "category": ["XSS_Reflected", "SQL_Injection"],
+     "status": ["Confirmed", "New"]
+   },
+   "jira": {
+     "project": "APPSEC",
+     "issue_type": "Bug",
+      "assignee": "admin",
+      "opened_status": ["Open","Reopen"],
+      "closed_status": ["Closed","Done"],
+      "open_transition": "Reopen Issue",
+      "close_transition": "Close Issue",
+      "close_transition_field": "resolution",
+      "close_transition_value": "Done",
+      "priorities": {
+          "High": "High",
+          "Medium": "High",
+          "Low": "High"
+       },
+       "fields": [
+         {
+           "type": "cx", //cx, static,  result
+           "name": "xxx",
+           "jira_field_name": "xxxx",
+           "jira_field_type": "text", //security text | label | single-select | multi-select
+           "jira_default_value": "xxx"
+         },
+         {
+            "type": "result",
+            "name": "xxx",
+            "jira_field_name": "xxxx",
+            "jira_field_type": "label"
+         },
+         {
+            "type": "static",
+            "name": "xxx",
+            "jira_field_name": "xxxx",
+            "jira_field_type": "label",
+            "jira_default_value": "xxx"
+         }
+      ]
+   }
+}
+```
 
 ## BugTrackers
 
