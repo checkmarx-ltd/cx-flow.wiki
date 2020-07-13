@@ -2,29 +2,29 @@ The following applications are required:
 
 | Software | Version | Notes |
 | -------- | ------- | ----- |
-| Java Runtime | 8, 11 | Specific builds exist for both Java 8 and 11. CxFlow can run anywhere with Java 1.8/11+ Runtime available |
-| CxSAST | 8.8, 8.9, 9.0 | CxFlow uses Checkmarx's REST APIs, available for version 8.8 and higher |
-| Jira | 6.4, 7.x, 8 | Jira Cloud and Software have been tested |
-| GitHub | Cloud and Enterprise supported versions | Both WebHook and Issue integration |
-| GitLab | Cloud, Community and Enterprise supported versions | Both WebHook and Issue integration |
-| BitBucket | Cloud, Server (version 5.x and higher) | WebHook Integration only (no Issue integration) |
-| Azure DevOps | Cloud, Server 2019, TFS Server 2018 | Booth WebHook and WorkItem integration |
+| **Java Runtime** | 8, 11 | Specific builds exist for both Java 8 and 11. CxFlow can run anywhere with Java 1.8/11+ Runtime available |
+| **CxSAST** | 8.8, 8.9, 9.0 | CxFlow uses Checkmarx's REST APIs, available for version 8.8 and higher |
+| **Jira** | 6.4, 7.x, 8 | Jira Cloud and Software have been tested |
+| **GitHub** | Cloud and Enterprise supported versions | Both WebHook and Issue integration |
+| **GitLab** | Cloud, Community and Enterprise supported versions | Both WebHook and Issue integration |
+| **BitBucket** | Cloud, Server (version 5.x and higher) | WebHook Integration only (no Issue integration) |
+| **Azure DevOps** | Cloud, Server 2019, TFS Server 2018 | Booth WebHook and WorkItem integration |
 
 ## Additional Requirements
 * The server requirements depend on your use case. The minimum requirements are: 2 core, 4GB RAM and 20GB disk space
 * The CI/CD/Execution toolset must allow executing custom applications  `(jar/cli, docker) - For CLI execution: i.e. Jenkins, Bamboo, GitLab CI, Drone, CircleCI, TravisCI, etc
 * The network architecture must support the following:
-> * http/s access to Checkmarx
-> * Access to the relevant defect management system, if applicable.
-> * Connectivity from the repository to the CxFlow web service
+  * http/s access to Checkmarx
+  * Access to the relevant defect management system, if applicable.
+  * Connectivity from the repository to the CxFlow web service
 * Internal CA root, intermediate and self-signed certificates must be available in the Java JRE truststore (cacerts). This applies to any integration component to ensure that there are no trust issues
 * Self-signed certificates must be explicitly trusted by installing them into the Java JRE trustsore (cacerts)
 * To enable automated scanning orchestration and project creation (WebHook Web Service integration), the source repository must be capable of supporting WebHooks, specifically:
-> * GitLab
-> * BitBucket Servr/Cloud
-> * GitHub
-> * Azure DevOps
-> * TFS
+  * GitLab
+  * BitBucket Servr/Cloud
+  * GitHub
+  * Azure DevOps
+  * TFS
 * Service account credentials and API tokens must be provisioned and made available with access to the relevant tools and services that are related to Defect Management, CI/CD tools, Source Repositories and Checkmarx.
 
 ### GitHub Personal Access Token
