@@ -39,13 +39,18 @@ https://www.ricston.com/blog/encrypting-properties-in-spring-boot-with-jasypt-sp
 
 To avoid storing the decryption password in the YAML configuration, invoke CxFlow with the password and the encryption algorithm specified on the command line:
 
-`java -jar cx-flow-<ver>.jar --jasypt.encryptor.password=passphrase --jasypt.encryptor.algorithm=PBEWITHHMACSHA512ANDAES_256`
+```
+java -jar cx-flow-<ver>.jar --jasypt.encryptor.password=passphrase --jasypt.encryptor.algorithm=PBEWITHHMACSHA512ANDAES_256
+```
 
 If desired, the password can also be specified in the YAML configuration file:
-`jasypt:`
-> `encryptor:`
-> > `password: passphrase`
-> > `algorithm: PBEWITHHMACSHA512ANDAES_256`
+
+```
+jasypt:
+  encryptor:
+    password: passphrase
+    algorithm: PBEWITHHMACSHA512ANDAES_256
+```
 
 **NOTE**: Choose the algorithm appropriate for your deployment. This is a sample.
 Environment variables can be leveraged for injecting the required jasypt cli values specified above:
