@@ -240,7 +240,7 @@ cx-xml:
 
 The file system path as well as the file naming format is required.
 
-##Json
+## Json
 The JSON bug-tracker (defined as Json), is useful if you would like to retrieve all of the latest scan results per project (batch mode) from Checkmarx per project, Team, or entire instance.  This is the JSON representation of the ScanResults object, which include issues based on the filtering specified in the main config block (cx-flow).
 ```
 json:
