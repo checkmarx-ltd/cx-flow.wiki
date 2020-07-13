@@ -2,17 +2,17 @@
 
 ## Overview
 * CxFlow listens to HTTP/S requests matching specific payloads that represent pull/merge requests and push requests.
-> * Bitbucket (Server & Cloud)
-> * GitHub 
-> * Azure DevOps / TFS
-> * GitLab
+  * Bitbucket (Server & Cloud)
+  * GitHub 
+  * Azure DevOps / TFS
+  * GitLab
 * CxFlow is configured to process events associated with branches considered important/protected across the enterprise based on the following:
-> * List of static values
-> > * master
-> > * develop
-> > * release
-> * List of regular expressions
-> * External Groovy Script execution hooks
+  * List of static values
+    * master
+    * develop
+    * release
+  * List of regular expressions
+  * External Groovy Script execution hooks
 * Upon receiving an event, CxFlow will:
 > * A scan request for the repository will be initiated 
 > > * Scans will be attempted as incremental with the following rules (optional):
