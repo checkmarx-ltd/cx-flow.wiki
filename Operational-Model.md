@@ -11,7 +11,7 @@ All implementations should involve PS.  During PS engagement(s) the following sh
 
 ## Features/Enhancements
 
-[[https://github.com/checkmarx-ltd/cx-flow/settings/img/Architecture_Diagram_1.png|alt=Architecture Scheme]]
+[[https://github.com/checkmarx-ltd/cx-flow/settings/Architecture_Diagram_1.png|alt=Architecture Scheme]]
 
 ### Workflow
 * Clients will engage in discussions around enhancements to CxFlow through 
