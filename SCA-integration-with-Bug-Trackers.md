@@ -1,4 +1,3 @@
-#SCA integration with Bug-Trackers
 SCA integration supports tickets management with the following bug trackers :
 * Jira
 * GitLab
@@ -7,7 +6,8 @@ SCA integration supports tickets management with the following bug trackers :
 
 The tickets format is the same for each of the bug trackers.
 
-###Open Tickets in Jira
+
+**Open Tickets in Jira**
 
 CxFlow can open Jira tickets according to SCA scan results.
 
