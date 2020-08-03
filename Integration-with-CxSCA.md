@@ -12,7 +12,7 @@ With CxFlow you can trigger SCA scans based on webhook events
 
 To see how to register CxFlow to webhook events please see this page: [Webhook Registration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1277722692/WebHook+Registration?atlOrigin=eyJpIjoiZGZmOTc5NmMxMDcyNDIzZTkwM2FhZDY1MmE3YjI0NWQiLCJwIjoiYyJ9)
 
-##Add SCA configuration
+**Add SCA configuration**
 
 In order to choose your vulnerabilities scanner, add this property under the cx-flow section
 
