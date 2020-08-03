@@ -1,5 +1,3 @@
-# SCA Thresholds
-
 **Feature Description** 
 
 Cx-Flow supports 2 kind of thresholds: 
