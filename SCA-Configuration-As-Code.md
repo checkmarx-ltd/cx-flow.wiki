@@ -1,6 +1,3 @@
-SCA Configuration As Code
-=========================
-
 Cx-Flow supports configuration as code for both SAST & SCA scans.
 
 **Available overrides for SCA properties:**
