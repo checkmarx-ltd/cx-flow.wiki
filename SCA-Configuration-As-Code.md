@@ -1,4 +1,5 @@
-#SCA Configuration As Code
+SCA Configuration As Code
+=========================
 
 Cx-Flow supports configuration as code for both SAST & SCA scans.
 
@@ -17,7 +18,8 @@ Cx-Flow supports configuration as code for both SAST & SCA scans.
 * filterSeverity
 * filterScore
 
-###Example for SCA config file content:
+Example for SCA config file content:
+-----------------------------------
 
 ```json
 {
