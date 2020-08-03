@@ -3,8 +3,6 @@
 [Architecture](Architecture)  
 
 [Bug-Trackers-and-Feedback-Channels](Bug-Trackers-and-Feedback-Channels) 
- 
-[Architecture](Architecture)  
 
 **[SCA Integration](Integration-with-CxSCA)**
 * &nbsp;&nbsp;&nbsp;&nbsp;[SCA Security tickets](SCA-integration-with-Bug-Trackers)
