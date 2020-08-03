@@ -1,8 +1,6 @@
 CxSCA scans can be triggered based on WebHooks using CxFlow. 
 For instructions on registering CxFlow to WebHook, refer to [WebHook Registration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1277722692/WebHook+Registration?atlOrigin=eyJpIjoiZGZmOTc5NmMxMDcyNDIzZTkwM2FhZDY1MmE3YjI0NWQiLCJwIjoiYyJ9).
 
-[[attachments/1.png]](image/png)
-
 ## Adding the CxSCA Configuration
 Select the vulnerability scanner by adding the following property to the CxFlow section. You can choose to trigger a CxSAST scan a CxSCA scan or both. The example below has been set to trigger both CxSCA and CxSAST.
 
@@ -48,6 +46,5 @@ The following correlation exists between pull requests processed via GitHub and 
 * **Red section**: There are two vulnerabilities, each with the same Id, but each one has a different package. Therefore two matching tickets are expected on the Jira side.
 * **Blue section**:There are four vulnerabilities, each with a different Id, but each one has the same package. Therefore four matching tickets are expected on the Jira side. 
 
-
-
-
+## Attachments:
+![2](https://user-images.githubusercontent.com/59255591/89182156-db0f0d80-d59d-11ea-88f2-ef5634739514.png)
