@@ -1,5 +1,3 @@
-# SCA Filters
-
 SCA filtering has 2 sections: **filter-severity** & **filter-score**:
 
 ![SCA filers](https://user-images.githubusercontent.com/59255591/89200123-406ff800-d5b8-11ea-9536-92f2b239cc15.png)
