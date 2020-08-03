@@ -2,7 +2,7 @@
 
 Cx-Flow supports configuration as code for both SAST & SCA scans.
 
-###**Available overrides for SCA properties:**
+**Available overrides for SCA properties:**
 **additionalProperties:**
  - vulnerabilityScanners
 
@@ -17,7 +17,7 @@ Cx-Flow supports configuration as code for both SAST & SCA scans.
 * filterSeverity
 * filterScore
 
-####Example for SCA config file content:
+###Example for SCA config file content:
 
 ```json
 {
