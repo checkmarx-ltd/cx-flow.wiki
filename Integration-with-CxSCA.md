@@ -20,6 +20,7 @@ In order to choose your vulnerabilities scanner, add this property under the cx-
  **_- sca_**  
  **_- sast_**  
 
+
 ![sca vulnerability scanner image](https://user-images.githubusercontent.com/59255591/89194488-1d414a80-d5b0-11ea-9de0-de671bc46056.png)
 
 
@@ -33,6 +34,7 @@ In addition, add sca section with the following properties:
   tenant: <your tenant name>
   username: <userxx>
   password: <pasxx>
+
 
 ![1](https://user-images.githubusercontent.com/59255591/89195005-cdaf4e80-d5b0-11ea-9408-3d498f7d5c28.png)
 
