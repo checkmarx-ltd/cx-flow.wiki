@@ -12,6 +12,7 @@ With CxFlow you can trigger SCA scans based on webhook events
 
 To see how to register CxFlow to webhook events please see this page: [Webhook Registration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1277722692/WebHook+Registration?atlOrigin=eyJpIjoiZGZmOTc5NmMxMDcyNDIzZTkwM2FhZDY1MmE3YjI0NWQiLCJwIjoiYyJ9)
 
+
 **Add SCA configuration**
 
 In order to choose your vulnerabilities scanner, add this property under the cx-flow section
@@ -27,13 +28,13 @@ In order to choose your vulnerabilities scanner, add this property under the cx-
 you can choose to trigger SAST scan, SCA scan or both **(in case none of the scanners is chosen or the enabled-vulnerability-scanner section is missing - the default would a SAST scan for backwards compatibility)**
 
 In addition, add sca section with the following properties:  
-**sca:**
-  appUrl: https://sca.scacheckmarx.com  
-  apiUrl: https://api.scacheckmarx.com  
-  accessControlUrl: https://platform.checkmarx.net  
-  tenant: <your tenant name>  
-  username: <userxx>  
-  password: <pasxx>  
+**sca:**  
+  - appUrl: https://sca.scacheckmarx.com  
+  - apiUrl: https://api.scacheckmarx.com  
+  - accessControlUrl: https://platform.checkmarx.net  
+  - tenant: <your tenant name>  
+  - username: <userxx>  
+  - password: <pasxx>  
 
 
 ![1](https://user-images.githubusercontent.com/59255591/89195005-cdaf4e80-d5b0-11ea-9408-3d498f7d5c28.png)
