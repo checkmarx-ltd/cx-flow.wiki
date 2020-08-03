@@ -28,12 +28,12 @@ you can choose to trigger SAST scan, SCA scan or both **(in case none of the sca
 
 In addition, add sca section with the following properties:  
 **sca:**
-  appUrl: https://sca.scacheckmarx.com
-  apiUrl: https://api.scacheckmarx.com
-  accessControlUrl: https://platform.checkmarx.net
-  tenant: <your tenant name>
-  username: <userxx>
-  password: <pasxx>
+  appUrl: https://sca.scacheckmarx.com  
+  apiUrl: https://api.scacheckmarx.com  
+  accessControlUrl: https://platform.checkmarx.net  
+  tenant: <your tenant name>  
+  username: <userxx>  
+  password: <pasxx>  
 
 
 ![1](https://user-images.githubusercontent.com/59255591/89195005-cdaf4e80-d5b0-11ea-9408-3d498f7d5c28.png)
