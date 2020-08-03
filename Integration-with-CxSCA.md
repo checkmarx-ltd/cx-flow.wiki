@@ -1,53 +1,38 @@
-CxSCA scans can be triggered based on WebHooks using CxFlow. 
-For instructions on registering CxFlow to WebHook, refer to [WebHook Registration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1277722692/WebHook+Registration?atlOrigin=eyJpIjoiZGZmOTc5NmMxMDcyNDIzZTkwM2FhZDY1MmE3YjI0NWQiLCJwIjoiYyJ9).
+# CxFlow Integration with SCA
+
+Feature Name |  Released Version | Cx-Flow Released Link 
+
+Initiate new scan & parse results GitHub Pull-Request scan summary  Jira Ticketing | 1.6.0 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.0 
+SCA Filtering  SCA ticketing integration with Gitlab & Azure | 1.6.1 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.1 
+SCA Thresholds  SCA Config As Code | 1.6.2 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.2 
+SCA cli scans | 1.6.4 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.4
 
 
-![2](https://user-images.githubusercontent.com/59255591/89183421-e4997500-d59f-11ea-82f7-064d370e122c.png)
+With CxFlow you can trigger SCA scans based on webhook events
 
-## Adding the CxSCA Configuration
-Select the vulnerability scanner by adding the following property to the CxFlow section. You can choose to trigger a CxSAST scan a CxSCA scan or both. The example below has been set to trigger both CxSCA and CxSAST.
+To see how to register CxFlow to webhook events please see this page: [Webhook Registration](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1277722692/WebHook+Registration?atlOrigin=eyJpIjoiZGZmOTc5NmMxMDcyNDIzZTkwM2FhZDY1MmE3YjI0NWQiLCJwIjoiYyJ9)
 
-`enabled-vulnerability-scanners:`
-> `- sca`
-> `- sast`
+##Add SCA configuration
 
-In addition, add a CxSCA section with the following properties:
+In order to choose your vulnerabilities scanner, add this property under the cx-flow section
 
-`sca:`
-
-> `appUrl: [https://sca.scacheckmarx.com](https://sca.scacheckmarx.com)`
-
-> `apiUrl: [https://api.scacheckmarx.com](https://api.scacheckmarx.com)`
-
-> `accessControlUrl: [https://platform.checkmarx.net](https://platform.checkmarx.net)`
-
-> `tenant: your tenant name`
-
-> `username: userxx`
-
-> `password: pasxx`
+**_enabled-vulnerability-scanners:_**  
+ **_- sca_**  
+ **_- sast_**
+![sca vulnerability scanner image](https://user-images.githubusercontent.com/59255591/89194488-1d414a80-d5b0-11ea-9de0-de671bc46056.png)
 
 
-## Opening Tickets in Jira
-CxFlow can open Jira tickets according to the CxSCA scan results.
-Currently, CxFlow opens a limitation per vulnerability severity found in a package.
+you can choose to trigger SAST scan, SCA scan or both **(in case none of the scanners is chosen or the enabled-vulnerability-scanner section is missing - the default would a SAST scan for backwards compatibility)**
 
-**+++ The section below is till under development +++**
+In addition, add sca section with the following properties:  
+**sca:**
+  appUrl: https://sca.scacheckmarx.com
+  apiUrl: https://api.scacheckmarx.com
+  accessControlUrl: https://platform.checkmarx.net
+  tenant: <your tenant name>
+  username: <userxx>
+  password: <pasxx>
 
-CxFlow opens a separate ticket for each vulnerability type found in a package of a specific project.
-
-The ticket is structured as follows:
-<Severity> Risk Vulnerability:  <**vulnerabilityId**> in <**package name and version**> @ <**Repo.branch**>
-
-CxFlow SCA scans Jira's tickets based on both **vulnerabilityId & PackageId**.
-
-This means that each vulnerabilityId with a different packageId has its own ticket.
-
-The following correlation exists between pull requests processed via GitHub and Jira:
+![1](https://user-images.githubusercontent.com/59255591/89195005-cdaf4e80-d5b0-11ea-9408-3d498f7d5c28.png)
 
 
-* **Red section**: There are two vulnerabilities, each with the same Id, but each one has a different package. Therefore two matching tickets are expected on the Jira side.
-* **Blue section**:There are four vulnerabilities, each with a different Id, but each one has the same package. Therefore four matching tickets are expected on the Jira side. 
-
-## Attachments:
-![2](https://user-images.githubusercontent.com/59255591/89182156-db0f0d80-d59d-11ea-88f2-ef5634739514.png)
