@@ -6,7 +6,7 @@
  
 [Architecture](Architecture)  
 
-**#[SCA Integration](Integration-with-CxSCA)**
+#**[SCA Integration](Integration-with-CxSCA)**
 * &nbsp;&nbsp;&nbsp;&nbsp;[SCA Security tickets](SCA-integration-with-Bug-Trackers)
 * &nbsp;&nbsp;&nbsp;&nbsp;[SCA Filters](SCA-Filters)
 
