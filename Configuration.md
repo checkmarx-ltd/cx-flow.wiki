@@ -291,15 +291,15 @@ Refer to the sample configuration above for the entire yaml structure.
 | port        | 8080    | No       | Yes     | No           | The default value is 8080 unless an environment variable port is defined |
 | **cx-flow** |         |          |         |              |                                                                          |
 | contact     |         | No       |         |              | Contact email for the CxFlow administrator                               |
-| bug-tracker |         | Yes      | Yes     | Yes          | Must be one of the following: <br>                                            |
-|             |         |          |         |              | <ul><li>None<br><li>Jira<br><li>Email<br><li>Any value specified in the bug-tracker-impl custom bean implementations list (a white list of bug tracker implementations)</ul>**Note**:  JIRA/EMAIL/NONE are built in and not required in the bug-tracker-impl list |
-| bug-tracker-impl |    | No (Only if using one of the applicable bug tracker implementations                                                                 |
-|             |         |          |         |              |                                                                      |
-|             |         |          |         |              | 
-|             |         |          |         |              |  
-|             |         |          |         |              | Yes | Yes | List of available bug trackers (feedback channels).  Currently support for: |
-|             |         |          |         |              | Csv |
-|             |         |          |         |              | Json |
+| bug-tracker |         | Yes      | Yes     | Yes          | Must be one of the following:                                            |
+|             |         |          |         |              | None                                                                     |
+|             |         |          |         |              | Jira                                                                     |
+|             |         |          |         |              | Email                                                                     |
+|             |         |          |         |              | Any value specified in the bug-tracker-impl custom bean implementations list (a white list of bug tracker implementations) |
+|             |         |          |         |              | **Note**:  JIRA/EMAIL/NONE are built in and not required in the bug-tracker-impl list |
+| bug-tracker-impl |    | No (Only if using one of the applicable bug tracker implementations | Yes | Yes | List of available bug trackers (feedback channels).  Currently support for: |
+|             |         |          |         |              | Csv Json|
+|             |         |          |         |              |         |
 |             |         |          |         |              | CxXML |
 |             |         |          |         |              | GitLab |
 |             |         |          |         |              | GitHub |
