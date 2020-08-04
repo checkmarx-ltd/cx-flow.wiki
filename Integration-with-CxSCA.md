@@ -2,8 +2,8 @@
 
 |Feature Name |  Released Version | Cx-Flow Released Link |
 |:---         | :---              | :---                  |
-| Initiate new<br> scan & parse results GitHub Pull-Request scan summary  Jira Ticketing | 1.6.0 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.0 |
-| SCA Filtering  SCA ticketing integration with Gitlab & Azure | 1.6.1 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.1 |
+| Initiate new scan & parse results<br>GitHub Pull-Request scan summary<br>Jira Ticketing | 1.6.0 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.0 |
+| SCA Filtering<br>SCA ticketing<br>integration with Gitlab & Azure | 1.6.1 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.1 |
 | SCA Thresholds  SCA Config As Code | 1.6.2 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.2 |
 | SCA cli scans | 1.6.4 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.4 |
 
