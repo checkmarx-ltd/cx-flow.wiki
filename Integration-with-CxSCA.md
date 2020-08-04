@@ -4,7 +4,7 @@
 |:---         | :---              | :---                  |
 | <ul><li>Initiate new scan & parse results<br><li>GitHub Pull-Request scan summary<br><li>Jira Ticketing</ul> | 1.6.0 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.0 |
 | <ul><li>SCA Filtering<br><li>SCA ticketing<br>integration with Gitlab & Azure<ul> | 1.6.1 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.1 |
-| <ul><li>SCA Thresholds<br><liSCA Config As Code<ul> | 1.6.2 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.2 |
+| <ul><li>SCA Thresholds<br><li>SCA Config As Code<ul> | 1.6.2 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.2 |
 | <ul><li>SCA cli scans</li></ul> | 1.6.4 | https://github.com/checkmarx-ltd/cx-flow/releases/tag/1.6.4 |
 
 
