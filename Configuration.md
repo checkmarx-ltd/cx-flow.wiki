@@ -291,7 +291,7 @@ Refer to the sample configuration above for the entire yaml structure.
 | port        | 8080    | No       | Yes     | No           | The default value is 8080 unless an environment variable port is defined |
 | **cx-flow** |         |          |         |              |                                                                          |
 | contact     |         | No       |         |              | Contact email for the CxFlow administrator                               |
-| bug-tracker |         | Yes      | Yes     | Yes          | Must be one of the following:                                            |
+| bug-tracker |         | Yes      | Yes     | Yes          | Must be one of the following: <br>                                            |
 |             |         |          |         |              | None                                                                     |
 |             |         |          |         |              | Jira                                                                     |
 |             |         |          |         |              | Email                                                                     |
