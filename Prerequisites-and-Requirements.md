@@ -33,11 +33,13 @@ Create a token as follows:
 1. Click **Developer settings > Personal Access Tokens > Generate New Token**.
 1. Assign a name an add a note to the token, **repo:status** and **public_repo** under the repo section
 
-
+[[/Images/prereq1.png|GitHub token example]]
 
 ### Azure DevOps Access Token
 The Azure Access Token that must be configured with CxFlow must meet the following requirements for Push and Pull Request events:
 * Code (Read & write)
 * Work Items (Read, write, & manage)
+
+[[/Images/prereq2azure.PNG|Azure DevOps Access Token example]]
 
 Tokens only have a life cycle of 365 days maximum so having a secret rotation cycle in place is very important in the long term.

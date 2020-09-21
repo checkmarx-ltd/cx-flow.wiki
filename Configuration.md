@@ -1,21 +1,21 @@
-* Monitoring
-* Encryption
-* External Scripting
-* Main (Global) Properties
-* Configuration Definitions
-  * 9.0 Configuration Changes
-  * Filtering
-  * Break build
-* WebHook Configuration
-  * WebHook URL Parameters - Code
-  * WebHook URL Override Parameters - Details (related to above)
-* Repository configuration blocks
-  * GitHub
-  * GitLab
-  * Azure DevOps
-  * Bitbucket (Cloud and Server)
-* JSON Config Override
-* BugTrackers
+* [Monitoring](#monitoring)
+* [Encryption](#encryption)
+* [External Scripting](#external)
+* [Main (Global) Properties](#main)
+* [Configuration Definitions](#configuration)
+  * [9.0 Configuration Changes](#nine)
+  * [Filtering](#filtering)
+  * [Break build](#break)
+* [WebHook Configuration](#webhook)
+  * [WebHook URL Parameters - Code](#code)
+  * [WebHook URL Override Parameters - Details](#details)
+* [Repository configuration blocks](#repository)
+  * [GitHub](#github)
+  * [GitLab](#gitlab)
+  * [Azure DevOps](#azure)
+  * [Bitbucket (Cloud and Server)](#bitbucket)
+* [JSON Config Override](#json)
+* [BugTrackers](#bugtrackers)
 
 CxFlow uses **SpringBoot** and requires using an **application.yml** file to drive the execution. The sections below outlines available properties and when/how they can be used in different execution modes.  In addition, all the SpringBoot configuration rules apply. For additional information on SpringBoot, refer to 
 https://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-external-config.html
@@ -26,11 +26,11 @@ All the relevant configuration is defined by the **application.yml** file that r
 
 `java -jar cx-flow-<ver>.jar --spring.config.location=/path/to/application.yml`
 
-## Monitoring
+## <a name="monitoring">Monitoring</a>
 CxFlow has Actuator built in and enabled for monitoring purposes:
 https://docs.spring.io/spring-boot/docs/2.2.0.M2/reference/html/production-ready-features.html
 
-## Encryption
+## <a name="encryption">Encryption</a>
 CxFlow is bundled with support for Jasypt for encrypting property files:
 http://www.jasypt.org/
 
@@ -62,19 +62,19 @@ To create encrypted text, use the following command line to produce a base-64 en
 ```
 java -cp <cx-flow.jar> -Dloader.main=org.jasypt.intf.cli.JasyptPBEStringEncryptionCLI  org.springframework.boot.loader.PropertiesLauncher ivGeneratorClassName=org.jasypt.iv.RandomIvGenerator input="stuff to encrypt goes here" password=passphrase algorithm=PBEWITHHMACSHA512ANDAES_256
 ```
-Encrypted values can be assigned to fields in the YAML configuration file using the format **ENC(<base-64 encoded ciphertext>)**.  Example:
+Encrypted values can be assigned to fields in the YAML configuration file using the format **ENC(\<base-64 encoded ciphertext\>)**.  Example:
 ```
 jira:
    token: ENC(r2Q0H31voNvp4NWHQ3bSkNzxmguHnHe/fuA+JiJ6DeOt8Fbzcslm6Hlly78dm6RONSaL8lGywG5atPC0xzyCsA==)
 ```
-## External Scripting
+## <a name="external">External Scripting</a>
 There are places where a custom **groovy** script can be used while executing CxFlow.  These include:
 * Deciding which branch is applicable for scanning (Sample script attached to this page)
 * The project name to be used
 * The team to be used
 For additional information, refer to the configuration options below.
 
-## Main (Globl) Properties
+## <a name="main">Main (Global) Properties</a>
 
 ### Application Properties Sample
 
@@ -282,7 +282,7 @@ csv:
        name: recommendation
 ```
 
-## Configuration Definitions
+## <a name="configuration">Configuration Definitions</a>
 Refer to the sample configuration above for the entire yaml structure.
 
 | Config      | Default | Required | WebHook | Command Line | Notes                                                                    |
@@ -298,8 +298,8 @@ Refer to the sample configuration above for the entire yaml structure.
 |             |         |          |         |              | Any value specified in the bug-tracker-impl custom bean implementations list (a white list of bug tracker implementations) |
 |             |         |          |         |              | **Note**:  JIRA/EMAIL/NONE are built in and not required in the bug-tracker-impl list |
 | bug-tracker-impl |    | No (Only if using one of the applicable bug tracker implementations | Yes | Yes | List of available bug trackers (feedback channels).  Currently support for: |
-|             |         |          |         |              | Csv Json|
-|             |         |          |         |              |         |
+|             |         |          |         |              | Csv |
+|             |         |          |         |              | Json |
 |             |         |          |         |              | CxXML |
 |             |         |          |         |              | GitLab |
 |             |         |          |         |              | GitHub |
@@ -354,7 +354,9 @@ Refer to the sample configuration above for the entire yaml structure.
 | incremental-threshold | 7 | No* | Yes | Yes (scan only) | The maximum number of days before a full scan is required |
 | offline | false | No* | No | Yes (parse only) | Use Table this only when parsing Checkmarx XML, this flag removes the dependency from Checkmarx APIs when parsing results.  This skips retrieving the issue description from Checkmarx. |
 
-### 9.0 Configuration Changes
+No* = Default is applied
+
+### <a name="nine">9.0 Configuration Changes</a>
 ```
 checkmarx:
    version: 9.0
@@ -382,7 +384,7 @@ checkmarx:
 * Make sure to include **version: 9.0** (or higher) and **scope:  access_control_api sast_rest_api**
 * The Team path must include the unix path separator **/**, the path is for example defined as follows: **/CxServer/Checkmarx/CxFlow**
 
-### Filtering
+### <a name="filtering">Filtering</a>
 Filtering, as specified above, is available on the following criteria:
 * **Severity** → Severity from Checkmarx
 * **Category** → Vulnerability name within Checkmarx
@@ -390,12 +392,12 @@ Filtering, as specified above, is available on the following criteria:
 * **Status** → Urgent | Confirmed
 All values are case sensitive as per the output from Checkmarx (i.e. High severity, Stored_XSS, Confirmed)
 
-###Break Build
+### <a name="break">Break Build</a>
 The configuration can be set or overridden at execution time using the command line (`--cx-flow.break-build=true`) to exit the command line execution flow for a single project result or scan for results that meet the filter criteria.
 
 **Note**:  This does not apply to WebHooks or for batch cli execution (instance and team).  It only works, if one project result is processed.
 
-## WebHook Configuration
+## <a name="webhook">WebHook Configuration</a>
 Each repository type requires its own specific configuration block as defined below.  Each of these have available overrides that can be provided in the form of URL parameters or as a JSON configuration blob that is base64 encoded and provided as a url parameter (override=<XXXXXX>).
 
 WebHook scans are triggered based on the protected branches list. This configuration is under the config block
@@ -404,9 +406,9 @@ For **Pull/Merge** - if a request is made to pull/merge code into one of the lis
 
 For **Push**, the findings are published according to the specified bug-tracker in the main or overridden configuration - i.e. JSON/CSV/XML output or Jira defect.
 
-For additional information, refer to the workflow for [WebHooks](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1276019228/Cx+Flow+Workflows).
+For additional information, refer to the workflow for [WebHooks](https://github.com/checkmarx-ltd/cx-flow/wiki/Workflows).
 
-### WebHook URL Parameters - Code
+### <a name="code">WebHook URL Parameters - Code</a>
 ```
 @RequestParam(value = "application", required = false) String application,
 @RequestParam(value = "branch", required = false) List<String> branch,
@@ -426,7 +428,7 @@ For additional information, refer to the workflow for [WebHooks](https://checkma
 @RequestParam(value = "app-only", required = false) Boolean appOnlyTracking
 ```
 
-### WebHook URL Override Parameters - Details
+### <a name="details">WebHook URL Override Parameters - Details</a>
 These parameters are related to the WebHook URL parameters above.
 
 | Configuration | Description            |
@@ -450,7 +452,7 @@ These parameters are related to the WebHook URL parameters above.
 
 **Note**:  Overrides are not required.  You only need it, if you want to override the global configuration specified from the main **application.yml**
 
-## Repository Configuration Blocks
+## <a name="repository">Repository Configuration Blocks</a>
 
 **Notes**:
 All the repository configurations have common elements such as:
@@ -466,7 +468,7 @@ All the repository configurations have common elements such as:
 * **detailed-header** → Pull/Merge Markdown comment header for the CxFlow details, if used
 * **detailed** →  boolean, determine if the detailed CxFlow results (vulnerability lines/files are displayed 
 
-### GitHub
+### <a name="github">GitHub</a>
 ```
 github:
    webhook-token: xxxx
@@ -489,7 +491,7 @@ github:
 
 **Note**: A service account is required with access to the repositories that will be scanned, pull requests that will be commented on, and GitHub issues that will be created/updated.
 
-### GitLab
+### <a name="gitlab">GitLab</a>
 ```
 gitlab:
    webhook-token: xxxx
@@ -511,7 +513,7 @@ gitlab:
 
 **Note**: A service account is required with access to the repositories that are going to be scanned, pull requests that are commented on, and GitLab issues that are created/updated.
 
-### Azure DevOps
+### <a name="azure">Azure DevOps</a>
 ```
 azure:
    webhook-token: cxflow:1234
@@ -544,7 +546,7 @@ azure:
 
 **Note**: A service account is required with access to the repositories that are scanned, pull requests that are commented on, and Azure WorkItems that are created/updated.
 
-### Bitbucket (Cloud and Server)
+### <a name="bitbucket">Bitbucket (Cloud and Server)</a>
 ```
 bitbucket:
    webhook-token
@@ -563,7 +565,7 @@ bitbucket:
 
 **Note**: As mentioned in the prerequisites, a service account is required that has appropriate access to the repositories that will be scanned, pull requests that will be commented on, GitHub issues that will be created/updated.
 
-## JSON Config Override
+## <a name="json">JSON Config Override</a>
 The sample below illustrates an override configuration in JSON format.  It has similarities with the YAML config blocks.  Its main use is to override cx-flow and Jira yaml configuration.
 
 ```
@@ -622,7 +624,7 @@ The sample below illustrates an override configuration in JSON format.  It has s
 }
 ```
 
-## BugTrackers
+## <a name="bugtrackers">BugTrackers</a>
 
 The following BugTrackers / Feedback Channels are currently available:
 * XML
@@ -632,4 +634,5 @@ The following BugTrackers / Feedback Channels are currently available:
 * GitHub
 * Azure
 * Jira
-Refer to the [Bug Tracker documentation](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1276543114) for further information.
+
+Refer to the [Bug Tracker documentation](https://github.com/checkmarx-ltd/cx-flow/wiki/Bug-Trackers-and-Feedback-Channels) for further information.
