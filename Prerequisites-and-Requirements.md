@@ -26,6 +26,8 @@ The following applications are required:
   * Azure DevOps
   * TFS
 * Service account credentials and API tokens must be provisioned and made available with access to the relevant tools and services that are related to Defect Management, CI/CD tools, Source Repositories and Checkmarx.
+  * Checkmarx will require the ability to create projects (required), , delete projects (optional), create team (optional, if multi-tenant is configuration is set)
+  * Jira and other bug trackers will require the ability to create/close/transition issues according to defined configuration
 
 ### GitHub Personal Access Token
 Create a token as follows:
