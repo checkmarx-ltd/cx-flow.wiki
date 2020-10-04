@@ -11,7 +11,7 @@ return cxProject;
 ```
 
 
-#### Project script:
+### Project script:
 
 * CxFlow will use the string returned from the script execution to determine the cx-project name
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
@@ -26,7 +26,7 @@ checkmarx:
 
 
 
-#### Team script:
+### Team script:
 
 * CxFlow will use the string returned from the script execution to determine the cx-team name
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
@@ -41,7 +41,7 @@ checkmarx:
 
 
 
-#### Branch Script:
+### Branch Script:
 
 * CxFlow will use the boolean value returned from the script execution to determine if scan should be 
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
@@ -58,7 +58,7 @@ checkmarx:
 * Return value: String
 
 
-#### SAST scan comment script:
+### SAST scan comment script:
 
 * CxFlow will use the string returned from the script execution to determine the scan comment that is added to the scan initiated by cxflow
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
@@ -73,7 +73,7 @@ checkmarx:
 
 
 
-#### Using a Script to Filter Findings
+### Using a Script to Filter Findings
 
 To filter findings, CxFlow uses configuration that looks like the following:
 
