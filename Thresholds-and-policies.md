@@ -43,8 +43,12 @@ Under settings->branches, mark checkmarx status check as required to pass before
 <u>**Azure**</u>:
 
 Under Branch policies configuration, enable checkmarx scan as ‘required’ (https://docs.microsoft.com/en-us/azure/devops/repos/git/pr-status-policy?view=azure-devops)
+
 [[/Images/azure_branch_policies.png|azure branch policies]]
+
 [[/Images/azure_enable_checkmarx_scan.png|enable checkmarx scan]]
+
+
 
 ## <a name="thresholds">Thresholds vs Basic filters</a>
 
