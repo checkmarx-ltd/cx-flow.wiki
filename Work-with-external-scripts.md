@@ -51,7 +51,7 @@ checkmarx:
 
 ```yaml
 checkmarx:
-  team-script: ...\CheckBranch.groovy
+  branch-script: ...\CheckBranch.groovy
 ```
 
 * Script input: 
