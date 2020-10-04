@@ -10,9 +10,13 @@ String cxProject = "script-prefix-" + branch;
 return cxProject;
 ```
 
+* [Project script](#projectScript)
+* [Team script](#teamScript)
+* [Branch Script](#branchScript)
+* [SAST scan comment script](#scanComment)
+* [Use a Script to Filter Findings](#filterFindings)
 
-### Project script:
-
+### <a name="projectScript">Project script</a>
 * CxFlow will use the string returned from the script execution to determine the cx-project name
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
 
@@ -26,8 +30,7 @@ checkmarx:
 
 
 
-### Team script:
-
+### <a name="teamScript">Team script</a>
 * CxFlow will use the string returned from the script execution to determine the cx-team name
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
 
@@ -41,8 +44,7 @@ checkmarx:
 
 
 
-### Branch Script:
-
+### <a name="branchScript">Branch Script</a>
 * CxFlow will use the boolean value returned from the script execution to determine if scan should be 
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
 
@@ -58,7 +60,7 @@ checkmarx:
 * Return value: String
 
 
-### SAST scan comment script:
+### <a name="scanComment">SAST scan comment script</a>
 
 * CxFlow will use the string returned from the script execution to determine the scan comment that is added to the scan initiated by cxflow
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
@@ -73,7 +75,7 @@ checkmarx:
 
 
 
-### Using a Script to Filter Findings
+### <a name="filterFindings">Use a Script to Filter Findings</a>
 
 To filter findings, CxFlow uses configuration that looks like the following:
 
