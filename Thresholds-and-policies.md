@@ -49,7 +49,7 @@ Under Branch policies configuration, enable checkmarx scan as ‘required’ (ht
 [[/Images/azure_enable_checkmarx_scan.png|enable checkmarx scan]]
 
 
-</n>
+
 ## <a name="thresholds">Thresholds vs Basic filters</a>
 
 By default, CxFlow use the basic filter configuration to make a ‘break decision’. 
