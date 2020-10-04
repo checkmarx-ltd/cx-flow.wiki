@@ -10,6 +10,7 @@ String cxProject = "script-prefix-" + branch;
 return cxProject;
 ```
 
+
 #### Project script:
 
 * CxFlow will use the string returned from the script execution to determine the cx-project name
@@ -24,7 +25,8 @@ checkmarx:
 * Return value: String
 
 
-####Team script:
+
+#### Team script:
 
 * CxFlow will use the string returned from the script execution to determine the cx-team name
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
@@ -36,6 +38,7 @@ checkmarx:
 
 * Script input: [ScanRequest object](https://github.com/checkmarx-ltd/cx-flow/blob/develop/src/main/java/com/checkmarx/flow/dto/ScanRequest.java)
 * Return value: String
+
 
 
 #### Branch Script:
@@ -67,6 +70,7 @@ checkmarx:
 
 * Script input: [ScanRequest object](https://github.com/checkmarx-ltd/cx-flow/blob/develop/src/main/java/com/checkmarx/flow/dto/ScanRequest.java)
 * Return value: String
+
 
 
 #### Using a Script to Filter Findings
