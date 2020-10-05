@@ -4,7 +4,7 @@ When using CxFlow to initiate checkmarx scans (SAST or SCA), you can use CxFlow 
 * [Block pull request](#blockPullRequest)
   * [SCMs configurations](#scmConfigurations)
 * [Thresholds vs Basic filters](#thresholds)
-* [Filter by groovy script](#filterByGroovyScript)
+* [Filter vulnerabilities by groovy script](#filterByGroovyScript)
 
 ## <a name="breakBuild">Break build</a>
 This option is enabled when CxFlow runs as part of build process by command line. by default CxFlow exit the operation with exit code: 0
@@ -99,7 +99,7 @@ In terms of prioritization - Thresholds are checked after the execution of filte
 3. for SCA Thresholds, see this page: [SCA Thresholds](https://github.com/checkmarx-ltd/cx-flow/wiki/Integration-with-CxSCA#thresholds)
 
 
-## <a name="filterByGroovyScript">Filter by groovy script</a>
+## <a name="filterByGroovyScript">Filter vulnerabilities by groovy script</a>
 
 see  [here](https://github.com/checkmarx-ltd/cx-flow/wiki/Work-with-external-scripts#use-a-script-to-filter-findings)
 
