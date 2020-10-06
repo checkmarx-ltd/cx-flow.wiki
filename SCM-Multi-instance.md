@@ -4,7 +4,7 @@ Cx-Flow supports multiple SCM’s accounts: GitHub, GitLab & Azure Devops (insta
 [[/Images/github_multi_instance.png|thresholds screenshot]]
 
 
-<u>*Configuration changes required*</u> – via configuration file
+<u>**Configuration changes required**</u> – via configuration file
 
 Optional instances are configured under each SCM section (e.g. GitHub)
 
