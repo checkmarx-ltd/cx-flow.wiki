@@ -3,16 +3,20 @@ Cx-Flow supports multiple SCM’s accounts: GitHub, GitLab & Azure Devops (insta
 
 [[/Images/github_multi_instance.png|thresholds screenshot]]
 
+
 <u>*Configuration changes required*</u> – via configuration file
 
 Optional instances are configured under each SCM section (e.g. GitHub)
+
 [[/Images/multi_instance_example.png|thresholds screenshot]]
+
 
 The supported properties which can be override are:
 * webhook-token
 * token
 * url
 * api-url
+
 
 #### <u>Default properties are getting overridden with optional instance properties</u>
 In order to override the default SCM’s properties with an optional properties, a webhook **scm-instance** query parameter should be set on the webhook’s **Payload URL**:
