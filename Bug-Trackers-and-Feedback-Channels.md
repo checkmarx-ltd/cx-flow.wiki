@@ -281,10 +281,106 @@ json:
    data-folder: "C:\\tmp
 ```
 
-The report contents will be a JSON representation of the ScanResults object, which includes issues based on the filtering specified in the main config block (cx-flow). You can determine how many of each results Checkmarx found by looking at the "scanSummary" section, and you can determine how many results CxFlow reported after applying filters by look at the "flow-summary" section. Each vulnerability found will appear in the "xissues" list, which has the following format:
+The report contents will be a JSON representation of the ScanResults object, which includes issues based on the filtering specified in the main config block (cx-flow). You can determine how results Checkmarx found by looking at the "scanSummary" section, and you can determine how many results CxFlow reported after applying filters by looking at the "flow-summary" section. Each vulnerability found will appear in the "xissues" list.
+
+The "XIssue" item looks like the following sample:
 
 ```
-
+{
+   // <String> that contains the vulnerability name
+   "vulnerability": "Vulnerability Name",
+   // <String> that contains one of the following values: 
+   //    'To Verify'
+   //    'Not Exploitable' 
+   //    'Confirmed'
+   //    'Urgent'
+   //    'Proposed Not Exploitable'
+   "vulnerabilityStatus": "TO VERIFY",
+   // <String> that contains Cx calculated similarity ID
+   "similarityId":"1051653785",
+   // <String> that contains the CWE ID
+   "cwe":"829",
+   // <String> with detailed description of vulnerability
+   "description": "Example...",
+   // <String> that indicates the name of the programming language
+   "language": "Objc",
+   // <String> that contains one of the following values:
+   //    'High'
+   //    'Medium'
+   //    'Low'
+   //    'Info'
+   "severity": "High",
+   // <String> link back to issue in Checkmarx
+   "link": "",
+   // <String> The name of the value
+   "filename": "",
+   // <String> 
+   "gitUrl": "",
+   // <int> How many vulnerabilities are false positive.
+   "falsePositiveCount": 0,
+   // The details list is an associative array where vulnerability is found by looking up
+   // up its line number.
+   "details": {
+      // Indicates instance of vulnerability found on line 33
+      "33": {
+          // <Boolean> true if marked as false positive
+          "falsePositive": false,
+          // <String> The code sample from line where vulnerability was found
+          "codeSnippet": "...",
+          // <String> user added comment
+          "comment": ""
+        },
+      // Indicates instance of vulnerability found line 11
+      "11": {
+          "falsePositive": false,
+          "codeSnippet": "...",
+          "comment": ""
+        }
+   },
+   // <Object> This allows you to track the source and sink locations for each 
+   // instance of the vulnerability. NOTE: In some cases the vulnerability 
+   // occurs more than once on a line and may appear like there are duplicate 
+   // records. You may be able to use the "details" list if you're interested
+   // in source-to-sink information.
+   "additionalDetails":{
+      // <String> contains back to Checkmarx where fix is described.
+      "recommendedFix": "",
+      // <String> describes related vulnerability categories.
+      "categories": "OWASP Mobile Top 10 2016;M10-Extraneous Functionality",
+      // <Array> the list of results found
+      "results": [
+         // A vulnerability instance
+         {
+            // <Object> Defines where the vulnerability ends up
+            "sink": {
+               // <String> the sink file
+               "file": "",
+               // <String> line where the vulnerability occurred
+               "line":"33",
+               // <String> column where the vulnerability occurred
+               "column":"9",
+               // <String> name of the object involved with the vulnerability
+               "object":"passwordTextField"
+            },
+            // <String> indicates if the vulnerability is reoccurring 
+            "state":"0",
+            // <Object> Defines where the vulnerability started
+            "source":{
+               // <String> the source file
+               "file":"",
+               // <String> line where the vulnerability occurred
+               "line":"33",
+               // <String> column where the vulnerability occurred
+               "column":"9",
+               // <String> name of the object involved with the vulnerability
+               "object":"passwordTextField"
+            }
+         }
+      ]
+   },
+   // <Boolean> true if all instances are marked as false positive.
+   "allFalsePositive": false
+} 
 ```
 
 
