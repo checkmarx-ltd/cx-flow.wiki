@@ -38,5 +38,6 @@ Similar to cloud, but requires a shared secret field, which is used to sign/auth
 Bitbucket cloud does not support a shared key/secret for digitally signing and verifying the request, so we require the token paramater to be passed:
 <br> example: http://cxflow?token=XXXXX)
 <br>XXXX is the pre-shared token that the CxFlow webservice is using to validate and authenticate requests.
+<br>When configuring the API token in CxFlow YML config, the <userid>:<access token> is the expected value.
 
 
