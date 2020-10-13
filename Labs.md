@@ -396,14 +396,14 @@ The following steps represent the containerized CxFlow CLI integration flow:
 
 ` ! Within GitLab, CxFlow CLI will zip the source directory of the repository and send it to the Checkmarx Scan Manager to perform the security scan `
  
-##### [Top of Lab](#gitlabWebhook)
+##### [Top of Lab](#gitlabcicd)
 ### <a name="gitlabcicdrequirements">Requirements</a>
 GitLab can access a running Checkmarx CxSAST Server with an up-to-date Checkmarx license
 If performing CxSCA scans, you must have a valid CxSCA license and GitLab must be able to access the CxSCA tenant
 To review scan results within GitLab’s Security Dashboard, you need the Gold/Ultimate tier or the GitLab project must be public
   * To review results in the issue management of your choice (i.e. JIRA) configuration is needed in the CxFlow YAML file, please refer to [Bug Tracker documentation](https://github.com/checkmarx-ltd/cx-flow/wiki/Bug-Trackers-and-Feedback-Channels)
 
-##### [Top of Lab](#gitlabWebhook)
+##### [Top of Lab](#gitlabcicd)
 ### <a name="gitlabcicdvaiables">CI/CD Variables</a>
 To allow for easy configuration, it is necessary to create environment variables with GitLab to run the integration.  For more information on GitLab CI/CD variables, visit here: [GitLab: CI/CD - Environment Variables](https://gitlab.com/help/ci/variables/README#gitlab-cicd-environment-variables)
 Edit the CI/CD variables under Settings → CI / CD → Variables and add the following variables for a CxSAST and/or CxSCA scan :
@@ -470,7 +470,7 @@ gitlab:
   file-path: ./gl-sast-report.json
 ```
 
-##### [Top of Lab](#gitlabWebhook)
+##### [Top of Lab](#gitlabcicd)
 ### <a name="gitlabpipelineconfiguration">Pipeline Configuration</a>
 The GitLab CI/CD pipeline is controlled by a file named ‘.gitlab-ci.yml’ located in the root directory of the project.  Please refer to [GitLab: CI YAML](https://docs.gitlab.com/ee/ci/yaml/README.html) for more info.
 
@@ -537,7 +537,7 @@ checkmarx_sast:
   extends: .checkmarx_sast
 ```
 
-##### [Top of Lab](#gitlabWebhook)
+##### [Top of Lab](#gitlabcicd)
 ### <a name="gitlabrunpipeline">Run Pipeline and review the results</a>
 ####Run pipeline
 To run a Checkmarx scan, you need to trigger the pipeline.  The trigger is based on the .gitlab-ci.yml and in the provided sample above, it will be triggered on Merge Requests and on changes to the master branch
@@ -568,7 +568,7 @@ An example of Issues created can be found in the below image.
 With the Gold/Ultimate tier for GitLab, or if the project is public, you can review results in GitLab’s Security Dashboard.For information on GitLab’s Security Dashboard, please refer to [GitLab: Security Dashboard](https://docs.gitlab.com/ee/user/application_security/security_dashboard/index.html)
 
 An example of vulnerabilities displayed in the Security Dashboard can be found in the below image.
-##### [Top of Lab](#gitlabWebhook)
+##### [Top of Lab](#gitlabcicd)
 
 ## <a name="azure">Azure DevOps Webhook Lab</a>
 * [Requirements](#adorequirements)
