@@ -410,7 +410,7 @@ Edit the CI/CD variables under Settings → CI / CD → Variables and add the fo
 
 ` ! The key CX_FLOW_CONFIG variable must be of type "File" `
 
-[[/Images/gitlab_settings.PNG]]
+[[/Images/gitlab_settings.png]]
 
 Variable     | Value 
 --------------------|-------------------
@@ -554,7 +554,7 @@ While the scan results will always be available in the Checkmarx UI, users can a
 When you have configured the .gitlab-ci.yml file to scan on merge_requests issues (please refer to [GitLab: Pipelines for Merge Requests](https://docs.gitlab.com/ee/ci/merge_request_pipelines/)), a high level report of the Checkmarx scan will be displayed within GitLab Merge Request Overview.  
 
 An example of a Merge Request with a Checkmarx scan report can be found in the below image.
-[[/Images/gitlab_merge_request.PNG]]
+[[/Images/gitlab_merge_request.png]]
 
 #### GitLab Issues
 When you have configured the BUG_TRACKER variable to use “GitLab”, CxSAST and CxSCA issues found in Checkmarx will be opened within [GitLab Issues](https://docs.gitlab.com/ee/user/project/issues/)
@@ -562,7 +562,7 @@ When you have configured the BUG_TRACKER variable to use “GitLab”, CxSAST an
 For more information on GitLab issues, please refer to GitLab: Issues
 
 An example of Issues created can be found in the below image.
-[[/Images/gitlab_issues.PNG]]
+[[/Images/gitlab_issues.png]]
 
 #### Security Dashboard
 With the Gold/Ultimate tier for GitLab, or if the project is public, you can review results in GitLab’s Security Dashboard.For information on GitLab’s Security Dashboard, please refer to [GitLab: Security Dashboard](https://docs.gitlab.com/ee/user/application_security/security_dashboard/index.html)
