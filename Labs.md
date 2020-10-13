@@ -415,15 +415,15 @@ Edit the CI/CD variables under Settings → CI / CD → Variables and add the fo
 Variable     | Value 
 --------------------|-------------------
 GITLAB_TOKEN | <p>API token to create Merge Request Overview entries, should have “api” privileges. <br>To create a personal token, click your Gitlab profile in the upper right corner >settings <br><br>- Click Access Tokens and add a personal access token.Click Access Tokens and add a personal access token. <br>- Give the token api, read_user, write_repository, read_registry scopes. <br><br> For additional information on creating a Personal Access Token, refer to [GitLab: Personal Access Tokens](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) </p> 
-BUG_TRACKER(Type: Variable)| Type of bug tracking ('GitLabDashboard' or ‘GitLab’).  For vulnerabilities to be exported to GitLab’s Dashboard, use ‘GitLabDashboard’ and for vulnerabilities to be added to GitLab’s Issues, use ‘GitLab’  For more details on complete list of Bug Trackers, please refer to [CxFlow Configuration](https://github.com/checkmarx-ltd/cx-flow/wiki/Configuration) 
-<p>CHECKMARX_PASSWORD<br><br>(Type: Variable)</p> | Password for CxSAST 
-<p>CHECKMARX_SERVER<br><br>(Type: Variable)</p> | The base URL of CxSAST Manager Server (i.e. https://checkmarx.company.com) 
-<p>CHECKMARX_USERNAME<br><br>(Type: Variable)</p> | User Name for the CxSAST Manager.  User must have ‘SAST Scanner’ privileges.  For more information on CxSAST roles, please refer to [CxSAST / CxOSA Roles and Permissions](https://checkmarx.atlassian.net/wiki/spaces/KC/pages/1178009601/CxSAST+CxOSA+Roles+and+Permissions+v9.0.0+and+up) 
-<p>CX_FLOW_CONFIG<br><br>(Type: File)</p> |  [See example below](#configfile)
-<p>CHECKMARX_TEAM<br><br>(Type: Variable)</p> | Checkmarx Team Name (i.e. /CxServer/teamname) 
-<p>SCA_TENANT<br><br>(Type: Variable)</p> | The name of the CxSCA Account (i.e. SCA-CompanyName).  **Only needed if you have a valid license for CxSCA** 
-<p>SCA_USERNAME<br><br>(Type: Variable)</p> | The username of the CxSCA Account.  **Only needed if you have a valid license for CxSCA**  
-<p>SCA_PASSWORD<br><br>(Type: Variable)</p> | The password of the CxSCA Account.  **Only needed if you have a valid license for CxSCA** 
+BUG_TRACKER   (Type: Variable)| Type of bug tracking ('GitLabDashboard' or ‘GitLab’).  For vulnerabilities to be exported to GitLab’s Dashboard, use ‘GitLabDashboard’ and for vulnerabilities to be added to GitLab’s Issues, use ‘GitLab’  For more details on complete list of Bug Trackers, please refer to [CxFlow Configuration](https://github.com/checkmarx-ltd/cx-flow/wiki/Configuration) 
+CHECKMARX_PASSWORD   (Type: Variable) | Password for CxSAST 
+CHECKMARX_SERVER   (Type: Variable) | The base URL of CxSAST Manager Server (i.e. https://checkmarx.company.com) 
+CHECKMARX_USERNAME   (Type: Variable) | User Name for the CxSAST Manager.  User must have ‘SAST Scanner’ privileges.  For more information on CxSAST roles, please refer to [CxSAST / CxOSA Roles and Permissions](https://checkmarx.atlassian.net/wiki/spaces/KC/pages/1178009601/CxSAST+CxOSA+Roles+and+Permissions+v9.0.0+and+up) 
+CX_FLOW_CONFIG   (Type: File)|  [See example below](#configfile)
+CHECKMARX_TEAM   (Type: Varia ble) | Checkmarx Team Name (i.e. /CxServer/teamname) 
+SCA_TENANT   (Type: Variable) | The name of the CxSCA Account (i.e. SCA-CompanyName).  **Only needed if you have a valid license for CxSCA** 
+SCA_USERNAME   (Type: Variable) | The username of the CxSCA Account.  **Only needed if you have a valid license for CxSCA**  
+SCA_PASSWORD   (Type: Variable) | The password of the CxSCA Account.  **Only needed if you have a valid license for CxSCA** 
 
 ##### [Top of Lab](#gitlabWebhook)
 ###### <a name="configfile">Configuration File example</a>
