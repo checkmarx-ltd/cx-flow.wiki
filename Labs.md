@@ -394,7 +394,7 @@ The following steps represent the containerized CxFlow CLI integration flow:
    * c. Results can be accessed within GitLab’s Issues if configured (or can be filtered into external bug tracker tools)
    * d. Results can be accessed within GitLab’s security dashboard, if you have access to it (Gold/Ultimate packages or if your project is public)
 
-<u>** ! Within GitLab, CxFlow CLI will zip the source directory of the repository and send it to the Checkmarx Scan Manager to perform the security scan**</u>
+` ! Within GitLab, CxFlow CLI will zip the source directory of the repository and send it to the Checkmarx Scan Manager to perform the security scan `
  
 ##### [Top of Lab](#gitlabWebhook)
 ### <a name="gitlabcicdrequirements">Requirements</a>
@@ -409,6 +409,7 @@ To allow for easy configuration, it is necessary to create environment variables
 Edit the CI/CD variables under Settings → CI / CD → Variables and add the following variables for a CxSAST and/or CxSCA scan :
 
 ` ! The key CX_FLOW_CONFIG variable must be of type "File" `
+
 [[/Images/gitlab_settings.PNG]]
 
 Variable     | Value 
