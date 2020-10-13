@@ -425,7 +425,6 @@ SCA_TENANT   (Type: Variable) | The name of the CxSCA Account (i.e. SCA-CompanyN
 SCA_USERNAME   (Type: Variable) | The username of the CxSCA Account.  **Only needed if you have a valid license for CxSCA**  
 SCA_PASSWORD   (Type: Variable) | The password of the CxSCA Account.  **Only needed if you have a valid license for CxSCA** 
 
-##### [Top of Lab](#gitlabcicd)
 ###### <a name="configfile">Configuration File example</a>
 `! enable-vulnerability-scanners: - sca and the sca block are only needed if you have a valid CxSCA license and tenant.`
 ```yaml
