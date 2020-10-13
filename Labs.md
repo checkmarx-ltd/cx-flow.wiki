@@ -3,10 +3,15 @@
     * [Requirements](#githubrequirements)
     * [Prep](#githubprep)
     * [Triggering Scans with CxFlow](#githubtriggering)
-* [GitLab Webhook Lab](#gitlab)
+* [GitLab Webhook Lab](#gitlabWebhook)
     * [Requirements](#gitlabrequirements)
     * [Prep](#gitlabprep)
     * [Triggering Scans with CxFlow](#gitlabtriggering)
+* [GitLab CI/CD](#gitlabcicd)
+    * [Requirements](#gitlabcicdrequirements)
+    * [CI/CD Variables](#gitlabcicdvaiables)
+    * [Pipeline Configuration](#gitlabpipelineconfiguration)
+    * [Run Pipeline and review the results](#gitlabrunpipeline)
 * [Azure DevOps Webhook Lab](#azure)
     * [Requirements](#adorequirements)
     * [Prep](#adoprep)
@@ -194,7 +199,7 @@ ResetSet rs = preparedStatement.executeQuery();
 * [Back to Labs Table of Contents](#tableofcontents)
 ##### [Top of Lab](#github)
 
-## <a name="gitlab">GitLab Webhook Lab</a>
+## <a name="gitlabWebhook">GitLab Webhook Lab</a>
 * [Requirements](#gitlabrequirements)
 * [Prep](#gitlabprep)
 * [Triggering Scans with CxFlow](#gitlabtriggering)
@@ -205,9 +210,9 @@ This lab is designed to teach the following topics:
 * How to scan on a Merge Request to a Protected Branch
 * How to scan on a Push to Protected Branch
 * GitLab Issue Creation on a Push to Protected Branch
-
+        
 ### <a name="gitlabrequirements">Requirements:</a>
-##### [Top of Lab](#gitlab)
+##### [Top of Lab](#gitlabWebhook)
 * Create a folder on the C:\ drive called CxFlow
 * Into this folder, download the latest CxFlow .jar for JDK8
 <br/>https://github.com/checkmarx-ltd/cx-flow/releases
@@ -274,7 +279,7 @@ cd C:\CxFlow
 ngrok http 8982
 ```
 ### <a name="gitlabprep">Gitlab Prep</a>
-##### [Top of Lab](#gitlab)
+##### [Top of Lab](#gitlabWebhook)
 * Create an account at http://www.gitlab.com
 * Create a new private group called <yourname\>-checkmarx
 * Create a new subgroup called GitLab CxFlow
@@ -304,7 +309,7 @@ java -jar cx-flow-1.5.4.jar --spring.config.location="<path\to>\CxFlow\applicati
     * Click Add Webhook 
 
 ### <a name="gitlabtriggering">Triggering Scans with CxFlow</a>
-##### [Top of Lab](#gitlab)
+##### [Top of Lab](#gitlabWebhook)
 * Open your favorite IDE of choice and clone the new repo, this lab will use Intellij & the repo created above: https://gitlab.com/<your_organization\>/cxflowgitlab
     * Open IntelliJ, click Check out from Version Control and input above URL, select next until done
 * Open README.md and add the following line, then save
@@ -367,7 +372,202 @@ ResetSet rs = preparedStatement.executeQuery();
 * Go to CxSAST and note that cxflowgitlab-master project has solved issues and recurrent issues
 * Congratulations, you have completed this lab!
 * [Back to Labs Table of Contents](#tableofcontents)
-##### [Top of Lab](#gitlab)
+##### [Top of Lab](#gitlabWebhook)
+
+## <a name="gitlabcicd">GitLab CI/CD</a>
+  * [Requirements](#gitlabcicdrequirements)
+  * [CI/CD Variables](#gitlabcicdvaiables)
+  * [Pipeline Configuration](#gitlabpipelineconfiguration)
+  * [Run Pipeline and review the results](#gitlabrunpipeline)
+  * [Back to Labs Table of Contents](#tableofcontents)
+
+There are several ways of integrating Checkmarx security scans into GitLab’s ecosystem. This document specifically outlines how to integrate GitLab with Checkmarx’s Containerized CxFlow CLI.
+Checkmarx integrates with GitLab, enabling the identification of new security vulnerabilities with proximity to their creation.  GitLab integration triggers Checkmarx scans as defined by the GitLab CI/CD pipeline.  Once a scan is completed, both scan summary information and a link to the Checkmarx Scan Results will be provided.  Both CxSAST and CxSCA are supported within the GitLab integration.
+
+The following steps represent the containerized CxFlow CLI integration flow:
+1. GitLab’s CI/CD pipeline is triggered (as defined in the .gitlab-ci.yml file)
+2. During the test stage of GitLab’s CI/CD pipeline, Checkmarx’s containerized CxFlow CLI is invoked
+3. CxFlow CLI triggers a security scan via the Checkmarx Scan Manager
+4. Results can be configured to be displayed with GitLab’s ecosystem or a supported bug tracker via CxFlow YAML configuration
+   * a. Results will be within Checkmarx Scan Results within the Checkmarx Manager Server
+   * b. Results can be accessed within GitLab’s Merge Request Overview (if the scan was initiated during a Merge Request)
+   * c. Results can be accessed within GitLab’s Issues if configured (or can be filtered into external bug tracker tools)
+   * d. Results can be accessed within GitLab’s security dashboard, if you have access to it (Gold/Ultimate packages or if your project is public)
+
+<u>** ! Within GitLab, CxFlow CLI will zip the source directory of the repository and send it to the Checkmarx Scan Manager to perform the security scan**</u>
+ 
+##### [Top of Lab](#gitlabWebhook)
+### <a name="gitlabcicdrequirements">Requirements</a>
+GitLab can access a running Checkmarx CxSAST Server with an up-to-date Checkmarx license
+If performing CxSCA scans, you must have a valid CxSCA license and GitLab must be able to access the CxSCA tenant
+To review scan results within GitLab’s Security Dashboard, you need the Gold/Ultimate tier or the GitLab project must be public
+  * To review results in the issue management of your choice (i.e. JIRA) configuration is needed in the CxFlow YAML file, please refer to [Bug Tracker documentation](https://github.com/checkmarx-ltd/cx-flow/wiki/Bug-Trackers-and-Feedback-Channels)
+
+##### [Top of Lab](#gitlabWebhook)
+### <a name="gitlabcicdvaiables">CI/CD Variables</a>
+To allow for easy configuration, it is necessary to create environment variables with GitLab to run the integration.  For more information on GitLab CI/CD variables, visit here: [GitLab: CI/CD - Environment Variables](https://gitlab.com/help/ci/variables/README#gitlab-cicd-environment-variables)
+Edit the CI/CD variables under Settings → CI / CD → Variables and add the following variables for a CxSAST and/or CxSCA scan :
+
+` ! The key CX_FLOW_CONFIG variable must be of type "File" `
+[[/Images/gitlab_settings.PNG]]
+
+Variable     | Value 
+--------------------|-------------------
+GITLAB_TOKEN | <p>API token to create Merge Request Overview entries, should have “api” privileges. <br>To create a personal token, click your Gitlab profile in the upper right corner >settings <br><br>- Click Access Tokens and add a personal access token.Click Access Tokens and add a personal access token. <br>- Give the token api, read_user, write_repository, read_registry scopes. <br><br> For additional information on creating a Personal Access Token, refer to [GitLab: Personal Access Tokens](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) </p> 
+<p>BUG_TRACKER<br><br>(Type: Variable)</p>| Type of bug tracking ('GitLabDashboard' or ‘GitLab’).  For vulnerabilities to be exported to GitLab’s Dashboard, use ‘GitLabDashboard’ and for vulnerabilities to be added to GitLab’s Issues, use ‘GitLab’  For more details on complete list of Bug Trackers, please refer to [CxFlow Configuration](https://github.com/checkmarx-ltd/cx-flow/wiki/Configuration) 
+<p>CHECKMARX_PASSWORD<br><br>(Type: Variable)</p> | Password for CxSAST 
+<p>CHECKMARX_SERVER<br><br>(Type: Variable)</p> | The base URL of CxSAST Manager Server (i.e. https://checkmarx.company.com) 
+<p>CHECKMARX_USERNAME<br><br>(Type: Variable)</p> | User Name for the CxSAST Manager.  User must have ‘SAST Scanner’ privileges.  For more information on CxSAST roles, please refer to [CxSAST / CxOSA Roles and Permissions](https://checkmarx.atlassian.net/wiki/spaces/KC/pages/1178009601/CxSAST+CxOSA+Roles+and+Permissions+v9.0.0+and+up) 
+<p>CX_FLOW_CONFIG<br><br>(Type: File)</p> |  [See example below](#configfile)
+<p>CHECKMARX_TEAM<br><br>(Type: Variable)</p> | Checkmarx Team Name (i.e. /CxServer/teamname) 
+<p>SCA_TENANT<br><br>(Type: Variable)</p> | The name of the CxSCA Account (i.e. SCA-CompanyName).  **Only needed if you have a valid license for CxSCA** 
+<p>SCA_USERNAME<br><br>(Type: Variable)</p> | The username of the CxSCA Account.  **Only needed if you have a valid license for CxSCA**  
+<p>SCA_PASSWORD<br><br>(Type: Variable)</p> | The password of the CxSCA Account.  **Only needed if you have a valid license for CxSCA** 
+
+##### [Top of Lab](#gitlabWebhook)
+###### <a name="configfile">Configuration File example</a>
+`! enable-vulnerability-scanners: - sca and the sca block are only needed if you have a valid CxSCA license and tenant.`
+```yaml
+logging:
+  file:
+    name: cx-flow.log
+
+cx-flow:
+  bug-tracker:  ${BUG_TRACKER}
+  bug-tracker-impl:
+    - GitLab
+    - GitLabDashboard
+  filter-severity:
+    - High
+  mitre-url: https://cwe.mitre.org/data/definitions/%s.html
+  break-build: true
+  enabled-vulnerability-scanners:
+    - sast
+    - sca
+
+checkmarx:
+  version: 9.0
+  client-secret: 014DF517-39D1-4453-B7B3-9930C563627C
+  base-url: ${CHECKMARX_SERVER}
+  url: ${CHECKMARX_SERVER}/cxrestapi
+  portal-url: ${CHECKMARX_SERVER}/cxwebinterface/Portal/CxWebService.asmx
+  multi-tenant: true
+  incremental: true
+  scan-preset: Checkmarx Default
+  configuration: Default Configuration
+  scan-timeout: 120
+
+sca:
+  appUrl:  https://sca.scacheckmarx.com
+  apiUrl:  https://api.scacheckmarx.com
+  accessControlUrl:  https://platform.checkmarx.net
+
+gitlab:
+  api-url: https://gitlab.com/api/v4/
+  false-positive-label: false-positive
+  url: https://gitlab.com
+  file-path: ./gl-sast-report.json
+```
+
+##### [Top of Lab](#gitlabWebhook)
+### <a name="gitlabpipelineconfiguration">Pipeline Configuration</a>
+The GitLab CI/CD pipeline is controlled by a file named ‘.gitlab-ci.yml’ located in the root directory of the project.  Please refer to [GitLab: CI YAML](https://docs.gitlab.com/ee/ci/yaml/README.html) for more info.
+
+`! It is suggested not to over-pollute your companies already existing '.gitlab-ci.yml' file.  Instead, create a new YAML file in the root directory named ‘.checkmarx.yml’ and include it in ‘.gitlab-ci.yml’`
+
+` # Note that image is a docker container maintained by Checkmarx`
+#### .checkmarx.yml
+```yaml
+image: docker:latest
+services:
+  - docker:dind
+
+.checkmarx_sast:
+  stage: test
+  image:
+    name: docker.io/checkmarx/cx-flow
+    entrypoint: ['']
+  script:
+    - cat ${CX_FLOW_CONFIG} > application.yml
+    - |
+      if [ "$CI_PIPELINE_SOURCE" == "merge_request_event" ]; then 
+        java -jar /app/cx-flow.jar --spring.config.location=./application.yml \
+          --scan \
+          --cx-team="${CHECKMARX_TEAM}" \
+          --cx-project="${CI_PROJECT_NAME}-${CI_COMMIT_REF_NAME}" \
+          --app="${CI_PROJECT_NAME}" \
+          --project-id=${CI_PROJECT_ID} \
+          --merge-id=${CI_MERGE_REQUEST_IID} \
+          --bug-tracker=GITLABMERGE \
+          --cx-flow.break-build=false \
+          --f=.
+      else
+        java -jar /app/cx-flow.jar --spring.config.location=./application.yml \
+          --scan \
+          --cx-team="${CHECKMARX_TEAM}" \
+          --cx-project="${CI_PROJECT_NAME}-${CI_COMMIT_REF_NAME}" \
+          --app="${CI_PROJECT_NAME}-${CI_COMMIT_REF_NAME}" \
+          --branch="${CI_COMMIT_REF_NAME}" \
+          --repo-name="${CI_PROJECT_NAME}" \
+          --namespace="${CI_PROJECT_NAMESPACE##*/}" \
+          --cx-flow.break-build=false \
+          --f=.
+      fi
+  artifacts:
+    when: on_success
+    reports:
+      sast: gl-sast-report.json
+    paths:
+      - gl-sast-report.json
+```
+
+#### .gitlab-ci.yml
+```yaml
+include: '.checkmarx.yml'
+
+stages:
+  - test
+
+checkmarx_sast:
+  stage: test
+  only:
+    - master
+    - merge_requests
+  extends: .checkmarx_sast
+```
+
+##### [Top of Lab](#gitlabWebhook)
+### <a name="gitlabrunpipeline">Run Pipeline and review the results</a>
+####Run pipeline
+To run a Checkmarx scan, you need to trigger the pipeline.  The trigger is based on the .gitlab-ci.yml and in the provided sample above, it will be triggered on Merge Requests and on changes to the master branch
+* For information on triggering a pipeline scan, please refer to [GitLab: triggering a pipeline](https://docs.gitlab.com/ee/ci/triggers/README.html#triggering-a-pipeline)
+* For information on Merge Requests, please refer to [GitLab: Merge Requests](https://docs.gitlab.com/ee/user/project/merge_requests/)
+
+#### Review results
+While the scan results will always be available in the Checkmarx UI, users can also access results within the GitLab ecosystem.  Currently there are three different ways to review results from the scan:
+* Merge Request Overview
+* GitLab Issues
+* Security Dashboard
+
+#### Merge Request Discussion
+When you have configured the .gitlab-ci.yml file to scan on merge_requests issues (please refer to [GitLab: Pipelines for Merge Requests](https://docs.gitlab.com/ee/ci/merge_request_pipelines/)), a high level report of the Checkmarx scan will be displayed within GitLab Merge Request Overview.  
+
+An example of a Merge Request with a Checkmarx scan report can be found in the below image.
+[[/Images/gitlab_merge_request.PNG]]
+
+#### GitLab Issues
+When you have configured the BUG_TRACKER variable to use “GitLab”, CxSAST and CxSCA issues found in Checkmarx will be opened within [GitLab Issues](https://docs.gitlab.com/ee/user/project/issues/)
+
+For more information on GitLab issues, please refer to GitLab: Issues
+
+An example of Issues created can be found in the below image.
+[[/Images/gitlab_issues.PNG]]
+
+#### Security Dashboard
+With the Gold/Ultimate tier for GitLab, or if the project is public, you can review results in GitLab’s Security Dashboard.For information on GitLab’s Security Dashboard, please refer to [GitLab: Security Dashboard](https://docs.gitlab.com/ee/user/application_security/security_dashboard/index.html)
+
+An example of vulnerabilities displayed in the Security Dashboard can be found in the below image.
+##### [Top of Lab](#gitlabWebhook)
 
 ## <a name="azure">Azure DevOps Webhook Lab</a>
 * [Requirements](#adorequirements)
