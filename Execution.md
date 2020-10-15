@@ -52,7 +52,7 @@ CxFlow can be integrated via command line using several ways. The table below li
 | Option | Description |
 |--------|-------------|
 | `--spring.config.location` | Override the main application.yml/properties file for the application.  Defaults to the application.yml packaged within the jar |
-| `--pars` | Indicates that a result XML file from Checkmarx is provided (`–f` is also mandatory).  No value provided (flag) |
+| `--parse` | Indicates that a result XML file from Checkmarx is provided (`–f` is also mandatory).  No value provided (flag) |
 | `--project` | Indicates that we would like to retrieve the latest scan results for a given team/project and provide feedback (defect / issue tracking). No value provided (flag) |
 | `--batch` | Indicates that the entire instance or a given team is iterated through and the latest results are retrieved for each project and feedback is provided (defect/issue tracking) |
 | `--cx-team` | Used to override the team that is used as a base team (optionally defined globally in the yaml configuration).  This team is used when creating a project in Source/Scan (zip) mode as well as the team to use when retrieving latest project results in project/batch modes (--project/--batch) | `--cx-project` | Used to create the project in Source/Scan (zip) mode and to indicate, for which project to retrieve the latest results in Project mode (`--project`) |
