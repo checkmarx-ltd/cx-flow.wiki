@@ -157,7 +157,7 @@ cx-flow:
 ```
 
 Valid options for `bug-tracker-impl` are currently the following ones:
-* CxXML 
+* CxXML - Only available for SAST 8.x|9.x
 * Csv
 * Json
 * GitHub
@@ -278,7 +278,7 @@ cx-flow:
 ## <a name="cxxml">CxXML</a>
 The XML bug-tracker (defined as CxXml) is useful, if you want to retrieve the latest scan results per project (batch mode) from Checkmarx per project, Team, or the entire instance.  This is the original XML report provided by Checkmarx.  
 
-**Note**: The Checkmarx config block must specify `preserve-xml` as `true` for this feedback type.
+**Note**: The Checkmarx config block must specify `preserve-xml` as `true` for this feedback type.  *Only available for SAST 8.x|9.x*
 ```
 checkmarx:
    ...
