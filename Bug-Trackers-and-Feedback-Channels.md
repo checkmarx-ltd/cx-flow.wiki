@@ -254,7 +254,26 @@ From that dialog box, just name your key and provide it with **Full Access**:
 The API key is created and the token appears on the API Keys screen. Now you have all the required information to configure the Rally bug tracker.
 
 ## <a name="service">Service Now</a>
-Integration with Incident records: Coming soon.
+Integration with Incident records is available by adding the following configuration block:
+```
+servicenow:
+  apiUrl: https://xxxx.service-now.com/api/now/table
+  username: xxxx
+  password: xxxx
+```
+
+The bug tracker must be specified as *ServiceNow*
+```
+cx-flow:
+  # Agreed upon shared API token
+  token: xxxx
+  bug-tracker: ServiceNow
+  bug-tracker-impl:
+    - ServiceNow
+    - Json
+    - GitLab
+      ...
+```
 
 ## <a name="cxxml">CxXML</a>
 The XML bug-tracker (defined as CxXml) is useful, if you want to retrieve the latest scan results per project (batch mode) from Checkmarx per project, Team, or the entire instance.  This is the original XML report provided by Checkmarx.  
