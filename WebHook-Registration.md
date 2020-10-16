@@ -1,5 +1,6 @@
 * [Namespace WebHooks](#webhook)
 * [GitHub](#github)
+* [GitHub App](#githubapp)
 * [GitLab](#gitlab)
 * [Azure Devops](#azure)
 * [Bitbucket Server](#bitbucketserver)
@@ -21,6 +22,26 @@ WebHooks can be registered at the namespace level (Organization in GitHub, Group
 <br>The supported events are Pull Request, which will by default produce feedback within the pull request itself, and Push Event, which will execute the desired bug tracker implementation. 
 <br>Starting with version 1.6.0, Branch or tag deletion events are supported and will delete corresponding projects in CxSAST when scanned branches are deleted (which is frequently done after a pull request is successfully merged).
 [[/Images/webhookGithub.png|Example of GitHub webhook registration]]
+
+## <a name="githubapp">GitHub App</a>
+<br>CxFlow can be created as a GitHub App.  Follow the GitHub instructions for creating an App [here](https://docs.github.com/en/free-pro-team@latest/developers/apps/creating-a-github-app)
+* Make sure the GitHub App points to your CxFlow http endpoint
+* Available options for Events are same as WebHook registration mentioned above (Push, Pull, Delete Branch)
+* Ensure to download/save the Private key generated for the App
+* You must convert the key to PKCS8 formatted PEM using: ```openssl pkcs8 -topk8 -inform PEM -outform PEM -in private.pem -out private8.pem```
+* To make use of the GitHub App, you must add app-id and app-key-file to your configuration
+```
+github:
+  app-id: XXXXX #This ID will be found in your GitHub App configuration settings
+  app-key-file: /path/to/keyfile.pem
+  webhook-token: XXXX #Preconfigured WebHook Secret as defined in the GitHub App.
+  url: https://github.com
+  api-url: https://api.github.com/repos/
+  #app-url: https://api.github.com/app/ This is default, only add configuration if using on-prem or non-cloud url
+  block-merge: true
+  error-merge: true
+  cx-summary: true
+```
 
 ## <a name="gitlab">GitLab</a>
 [[/Images/webhookGitLab.png|Example of GitLab webhook registration]]
