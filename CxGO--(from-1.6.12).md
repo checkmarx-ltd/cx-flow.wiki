@@ -8,6 +8,10 @@ java -jar cx-flow-x.x.x.jar [params]
 
 CxGO should look like the following:
 ```
+
+enabled-vulnerability-scanners:
+   - cxgo
+
 cxgo:
   client-secret: xxxx
   base-url: https://api.checkmarx.net
