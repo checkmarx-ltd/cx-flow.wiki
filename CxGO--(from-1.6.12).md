@@ -1,3 +1,4 @@
+## CxGO
 CxGo is a AWS multi tenant Checkmarx application which can scan both CxSAST and CxSCA
 
 Starting from CxFlow 1.6.12, the CxGo scanner is integrated within the cx-flow-x.x.x.jar.
@@ -5,6 +6,8 @@ The application should be started by running cx-flow-x.x.x.jar while supplying t
 
 java -jar cx-flow-x.x.x.jar [params]
 
+CxGO should look like the following:
+```
 cxgo:
   client-secret: xxxx
   base-url: https://api.checkmarx.net
