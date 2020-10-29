@@ -9,8 +9,9 @@ java -jar cx-flow-x.x.x.jar [params]
 CxGO should look like the following:
 ```
 
-enabled-vulnerability-scanners:
-   - cxgo
+cx-flow:
+   enabled-vulnerability-scanners:
+     - cxgo
 
 cxgo:
   client-secret: xxxx
