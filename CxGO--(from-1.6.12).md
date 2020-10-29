@@ -20,7 +20,7 @@ cxgo:
   # CxOD Business unit that will contain the project/application/scan
   team: \Demo\CxFlow\
   url: ${cxgo.base-url}
-  multi-tenant: true
+  multi-tenant: false
   configuration: Default Configuration
   #
   ## Available Scan defaults
