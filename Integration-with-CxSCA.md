@@ -171,4 +171,4 @@ In order to open SCA security tickets, set the bug tracker in cxflow app.yml fil
 * local zip scan:
   * -scan --app=MyApp --cx-team="my-team" --cx-project="project" --f="/Users/myProjects/project"
 * get latest scan results:
-  * --project --app=MyApp --cx-team="my-team" --cx-project="project" --f="/Users/myProjects/project" ([use 'project' command](https://github.com/checkmarx-ltd/cx-flow/blob/develop/src/main/java/com/checkmarx/flow/dto/ScanRequest.java))
+  * --project --app=MyApp --cx-team="my-team" --cx-project="project" ([use 'project' command](https://github.com/checkmarx-ltd/cx-flow/blob/develop/src/main/java/com/checkmarx/flow/dto/ScanRequest.java))
