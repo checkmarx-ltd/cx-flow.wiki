@@ -46,7 +46,7 @@ checkmarx:
 
 
 ### <a name="branchScript">Branch Script</a>
-* CxFlow will use the boolean value returned from the script execution to determine if scan should be executed
+* CxFlow will use the boolean value returned from the script execution to determine if scan should be 
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
 
 ```yaml
@@ -58,7 +58,7 @@ checkmarx:
   * [ScanRequest object](https://github.com/checkmarx-ltd/cx-flow/blob/develop/src/main/java/com/checkmarx/flow/dto/ScanRequest.java)
   * List<String> branches
 
-* Return value: Boolean
+* Return value: String
 
 
 ### <a name="scanComment">SAST scan comment script</a>
