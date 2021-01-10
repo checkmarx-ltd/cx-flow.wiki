@@ -119,7 +119,7 @@ An exception is thrown in the following cases:
 
 ### <a name="jiraProjectKey">JIRA project key script</a>
 
-* CxFlow will use the string returned from the script execution to determine the JIRA project key that is added to the bug tracker in which CxFlow will open tickets
+* CxFlow will use the string returned from the script execution to determine the JIRA project key that is added to CxFlow bug tracker in which jira tickets will be opened
 * To enable this flow add the following property to cxflow configuration (you can use any file name): 
 
 ```yaml
