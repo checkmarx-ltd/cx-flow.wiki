@@ -51,6 +51,9 @@ cxflow:
   - Reflected_XSS_All_Clients
   filter-cwe:
   filter-status:
+  # - New
+  # - Reoccured
+  filter-state:
   # - Urgent
   # - Confirmed
   # - To Verify
@@ -114,6 +117,7 @@ jira:
   token: ###<jira api token>###
   project: APPSEC
   issue-type: Bug
+  label-prefix: < CUSTOM PREFIX NAME >
   priorities:
     High: High
     Medium: Medium
@@ -177,6 +181,9 @@ cxflow:
   # - Reflected_XSS_All_Clients
   filter-cwe:
   filter-status:
+  # - New
+  # - Reoccured
+  filter-state:
   # - Urgent
   # - Confirmed
   # - To Verify
@@ -250,6 +257,7 @@ jira:
   token: ###<jira api token>###
   project: APPSEC
   issue-type: Bug
+  label-prefix: < CUSTOM PREFIX NAME >
   priorities:
     High: High
     Medium: Medium

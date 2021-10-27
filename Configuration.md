@@ -151,6 +151,8 @@ checkmarx:
   jira-assignee-field: jira-assignee
   preserve-xml: true
   url: ${checkmarx.base-url}/cxrestapi
+  scan-queuing: false
+  scan-queuing-timeout: 720
 #WSDL Config
   portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
   sdk-url: ${checkmarx.base-url}/cxwebinterface/SDK/CxSDKWebService.asmx
@@ -212,6 +214,7 @@ jira:
   token: XXXXX
   project: <JIRA PROJECT KEY>
   issue-type: <JIRA ISSUE TYPE>
+  label-prefix: <CUSTOM PREFIX NAME >
   priorities:
      Critical: Highest
      High: High
@@ -341,14 +344,14 @@ Refer to the sample configuration above for the entire yaml structure.
 | always-profile    | false         | No  | Yes | No        | This enforces the auto-profile execution for each scan request regardless of whether the project is new or not. |
 | profiling-depth   | 1             | No  | Yes | No        | The folder depth that is inspected for file names during the profiling process, which means looking for specific file references, i.e. web.xml/Web.config |
 | profile-config    | CxProfile.json | No | Yes | No        | The file that contains the profile configuration mapping. |
-| scan-resubmit     | false          | No | Yes | Yes       | When **True**: If a scan is active for the same project, CxFlow cancels the active scan and submits a new scan. When **False**: If a scan is active for the same project, CxFlow does not submit a new scan. |
+| scan-resubmit     | false          | No | Yes | No       | When **True**: If a scan is active for the same project, CxFlow cancels the active scan and submits a new scan. When **False**: If a scan is active for the same project, CxFlow does not submit a new scan. |
 | preserve-project-name | false      | No | Yes | Yes       | When **False**: The project name will be the repository name after normalization (i.e. Front-End-dev). Legal characters are: `a-z`, `A-Z`, `0-9`, `-`, `_`, `.`. All other characters will be replaced in the normalization process with "-". <br/> When **True**: The project name will be the exact project name inputted without normalization (i.e. Front End-dev). <br/> **For attention:** <br/> 1. Not all scanners allow project names with invalid characters.<br/> 2. The preserve-project-name parameter is also effective for project name coming from config-as-code. |
 | **checkmarx**     |                |    |     |           |                                                                           |
 | username          |                | Yes | Yes | Yes      | Service account for Checkmarx                                             |
 | password          |                | Yes | Yes | Yes      | Service account password Checkmarx                                        |
 | client-secret     |                | Yes | Yes | Yes      | OIDC client secret for API login to Checkmarx                             |
 | base-url          |                | Yes | Yes | Yes      | Base FQDN and port for Checkmarx                                          |
-| multi-tenant      | false          | No* | Yes | Yes (Scan only) | If yes, the name space is created or reused, if it has been pre-registered or already created for previous scans)    |
+| multi-tenant      | true          | No* | Yes | Yes (Scan only) | If yes, the name space is created or reused, if it has been pre-registered or already created for previous scans)    |
 | scan-preset       | Checkmarx Default | No* | Yes | Yes (Scan only) | The default preset used for the triggered scan                 |
 | configuration      | Default Configuration | No* | Yes | Yes (Scan only) | Checkmarx scan configuration setting |
 | team          |                | Yes (not for XML parse mode) | Yes | Yes (Scan only)  | Base team in Checkmarx to drive scanning and retrieving of results |
@@ -367,7 +370,8 @@ Refer to the sample configuration above for the entire yaml structure.
 | exclude-files     |                | No  | Yes | Yes      | Files to be excluded from Scan                                            |
 | exclude-folders   |                | No  | Yes | Yes      | Folders to be excluded from Scan                                          |
 | custom-state-map  |                | No  | No  | Yes      | A map of custom result state identifiers to custom result state names |
-
+| scan-queuing       | false | No* | Yes | No | When **True**: If a scan is active for the same project, CxFlow submits a new scan and puts in queue. When scan-queue is **False**: the CxFlow behavior is according to scan-resubmit settings. |                 |
+| scan-queuing-timeout       | 720  | No* | Yes | No | If scan-queuing is true then scan-queuing-timeout Defaults to 12h. '0' would be for waiting forever with the scan in the queue.                 |
 No* = Default is applied
 
 ### <a name="nine">9.0 Configuration Changes</a>
@@ -393,6 +397,8 @@ checkmarx:
    #team-script: D:\\tmp\CxTeam.groovy
    exclude-files: "*.tst,*.json"
    exclude-folders: ".git,test"
+   scan-queuing: false
+   scan-queuing-timeout: 720
 ```
 **Note:**
 * Make sure to include **version: 9.0** (or higher) and **scope:  access_control_api sast_rest_api**
@@ -463,9 +469,11 @@ checkmarx
 ## <a name="webhook">WebHook Configuration</a>
 Each repository type requires its own specific configuration block as defined below.  Each of these have available overrides that can be provided in the form of URL parameters or as a JSON configuration blob that is base64 encoded and provided as a url parameter (override=<XXXXXX>).
 
-WebHook scans are triggered based on the protected branches list. This configuration is under the config block
+WebHook scans are triggered based on the protected branches list. This configuration is under the config block.
 
-For **Pull/Merge** - if a request is made to pull/merge code into one of the listed protected branches, CxFlow triggers the scan.  The pull/merge is commented with the filtered findings from Checkmarx. 
+The protected branches list can be provided in the application.yml file under the cx-flow section or it can be provided in the config-as-code file. If branches are provided in application.yml as well as config-as-code file then the branches in config-as-code file will override the branches in application.yml. If protected branches is not provided in either of the files then cx-flow triggers scan for PUSH/PULL/Merge event for all the branches.
+
+For **Pull/Merge** - if a request is made to pull/merge code into one of the listed protected branches, CxFlow triggers the scan.  The pull/merge is commented with the filtered findings from Checkmarx.
 
 For **Push**, the findings are published according to the specified bug-tracker in the main or overridden configuration - i.e. JSON/CSV/XML output or Jira defect.
 
@@ -488,7 +496,8 @@ For additional information, refer to the workflow for [WebHooks](https://github.
 @RequestParam(value = "exclude-folders", required = false) List<String> excludeFolders,
 @RequestParam(value = "override", required = false) String override,
 @RequestParam(value = "bug", required = false) String bug,
-@RequestParam(value = "app-only", required = false) Boolean appOnlyTracking
+@RequestParam(value = "app-only", required = false) Boolean appOnlyTracking,
+@RequestParam(value = "state", required = false) List<String> state
 ```
 
 ### <a name="details">WebHook URL Override Parameters - Details</a>
@@ -503,7 +512,8 @@ These parameters are related to the WebHook URL parameters above.
 | category      | Override the category filters.  For multiple category, simply list category multiple times,  i.e. `category=Stored_XSS&category=SQL_Injection` |
 | project       | Override the project name that will be created/used in Checkmarx.  This allows for greater flexibility for incremental scan relating to pull requests,  i.e. use a standardized pull project name that is always used regardless of the branch - `?project=repo-pull` |
 | team          | Override the team within Checkmarx to use/create project under. |
-| state         | Override the state filters (Confirmed/Urgent)
+| state         | Override the state filters (Confirmed/Urgent). For multiple state, simply list the state multiple times,  i.e. `status=Confirmed&status=Urgent` |
+| status        | Override the status filter. For multiple status, simply list the status multiple times,  i.e. `status=New&status=Reoccured` |
 | assignee      | Override the assignee  |
 | preset        | Override the Checkmarx preset rules for scanning |
 | incremental   | Override incremental property to enable/disable incremental scan support |
