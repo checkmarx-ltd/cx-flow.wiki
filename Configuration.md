@@ -438,6 +438,8 @@ The configuration can be set or overridden at execution time using the command l
 | `exclude-files`           |                       | No       | Yes     | Yes      | Files to be excluded from Scan                                            |
 | `exclude-folders`         |                       | No       | Yes     | Yes      | Folders to be excluded from Scan                                          |
 | `custom-state-map`        |                       | No       | No      | Yes      | A map of custom result state identifiers to custom result state names |
+| `post-action-postback-id` |                       | No       | Yes      | Yes      | Checkmarx SAST Post Back Action will be added to the Checkmarx SAST project which will trigger the "postbackAction" endpoint on CxFlow |
+| `settings-override`       |                       | No       | Yes      | Yes      | If true then it will override the SAST Scan Setting attributes preset, post-action-postback-id  |
 
 No* = Default is applied
 
