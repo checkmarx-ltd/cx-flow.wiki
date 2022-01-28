@@ -470,7 +470,8 @@ checkmarx:
 
 
 ### <a name="override">Override project settings</a>
-The configuration can be set to override project settings with Cxflow configuration when triggering new scan for SAST project, or to avoid project setting update if property set to 'false'
+The configuration can be set to override project settings with Cxflow configuration when triggering new scan for SAST project, or to avoid project setting update if property set to 'false'.
+
 Default value is false, if value set to true then projects settings are re-written when each scan is invoked from CxFlow.
 ```yaml
 checkmarx
