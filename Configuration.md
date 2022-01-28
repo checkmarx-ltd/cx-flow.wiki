@@ -116,6 +116,8 @@ checkmarx:
   team-script: D:\\tmp\CxTeam.groovy # default empty/not used
   custom-state-map:
     "5": "SUSPICIOUS"
+  post-action-postback-id: 123456
+  settings-override: true #default false if not provide
 
 github:
   webhook-token: XXXXX
