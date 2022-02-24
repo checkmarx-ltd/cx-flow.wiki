@@ -1688,11 +1688,14 @@ csv:
     * sonar.login={SONARQUBE_USER_TOKEN}
 
 3. Create sonar-project.properties in base path of code or repository as below:
-   * sonar.projectKey={PROJECT_KEY}
-   * sonar.organization={ORGANIZATION}
-   * sonar.java.binaries={CLASS_FOLDER}(e.g:./target/classes)
-   * sonar.exclusions={EXCLUDE_FOLDER}(e.g:src/test/resources/**)
+```
+   sonar.projectKey={PROJECT_KEY}
+   sonar.organization={ORGANIZATION}
+   sonar.java.binaries={CLASS_FOLDER}(e.g:./target/classes)
+   sonar.exclusions={EXCLUDE_FOLDER}(e.g:src/test/resources/**)
+```
 
 4. Run the below command from the floder where sonar-project.properties is located:
-   * sonar-scanner -X
+```
+   sonar-scanner -X
 ```
