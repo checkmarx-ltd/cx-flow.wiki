@@ -1695,4 +1695,4 @@ csv:
 
 4. Run the below command from the floder where sonar-project.properties is located:
    * sonar-scanner -X
-
+```
