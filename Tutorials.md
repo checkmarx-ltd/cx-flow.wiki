@@ -1697,3 +1697,14 @@ csv:
 ```
    sonar-scanner -X
 ```
+
+
+### <a name="SonarQubeSeverityMapping">Severity Mapping</a>
+<br>Severity Mapping for SAST and SCA:<br>
+
+| SAST / SCA Seveirty | SonarQube Severity | 
+|---------------------|--------------------|
+| `High`              | `CRITICAL`         |  
+| `Medium`            | `MAJOR`            | 
+| `Low`               | `MINOR`            |
+| `Information`       | `INFO`             |
