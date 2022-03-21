@@ -1314,16 +1314,15 @@ jobs:
 <br> You now can see the execution logs.<br>
 [[/Images/gh8.png|Execution]]
 ### Extra configuration:
-~~<br>Additional parameters (passed via the params: field) can be found in the [Configuration Definitions section](https://github.com/checkmarx-ltd/cx-flow/wiki#configuration-details).<br>~~
+<br>Additional parameters (passed via the params: field) can be found in the [Configuration Definitions section](https://github.com/checkmarx-ltd/cx-flow/wiki#configuration-details).<br>
 
-<br>For example, only process Urgent and Confirmed results by adding this parameter:<br>
+<br>For example, only process Urgent and Confirmed results by adding this parameter:<br> 
 ```
 --cx-flow.filter-state=Confirmed,Urgent
 ```
 
 ### Create a workflow without using config-as-code
 <br>Configure Jira Parameter in workflow yml file instead of cx.config. 
-
 <br>Here is a complete main.yml working example with GitHub Secrets. Notice the top section with the name of the workflow and the triggers configuration and also the bottom parameters.
 ```yaml
 # This workflow is to automate Checkmarx SAST scans.  It runs on a push to the main branch.
