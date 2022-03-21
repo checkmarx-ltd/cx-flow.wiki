@@ -32,7 +32,6 @@
     * [SMTP Server Prep](#smtpserverprep)
     * [Triggering Scans with CxFlow](#batchtriggering)
     * [EmailPNEVulns.ps1](#emailpne)
-* [GitHub Actions with JIRA Integration(config-as-code)](#actions)
 * [GitHub Actions with JIRA Integration](#actions)
 * [CxFlow IAST Integration Tutorial](#IASTintegrations)
     * [Prerequisites](#IASTprerequisites)
@@ -1179,98 +1178,6 @@ Here is a complete main.yml working example with GitHub Secrets. Notice the top 
 ### Pre-requisites
 * Have a JIRA project ready with the Application and Category custom fields (see previous tutorials)
 * Have a private GitHub repo (no webhook required)
-
-### Goal
-The goal of this workshop is to set up a GitHub Action workflow to leverage the CxFlow GitHub Action in a private GitHub repository to launch a CxSAST scan on code pushes and pull requests on the master branch and create/update issues in JIRA.
-
-### GitHub Actions
-“GitHub Actions help you automate your software development workflows in the same place you store code and collaborate on pull requests and issues. You can write individual tasks, called actions, and combine them to create a custom workflow.”
-
-### How does the Checkmarx GitHub Action work?
-The action is available on the GitHub marketplace. The source is available [here](https://github.com/checkmarx-ts/checkmarx-cxflow-github-action).
-<br>GitHub actions rely on a .yml workflow definition file stored under /.github/workflows.<br>
-<br>The action runs CxFlow in a container based on the standard checkmarx/cx-flow available from Docker Hub and uses a basic application.yml file. There are different tags of the action available depending on your version of CxSAST.<br>
-<br>By default, the output of the action is a Sarif file for integration into [GitHub’s CodeQL](https://github.com/marketplace/actions/checkmarx-cxflow-action).<br>
-
-### Step 1: Create a workflow
-<br>In your GitHub repository, click on “Actions”, then “set up a workflow yourself”
-[[/Images/gh1.png|Getting Started]]
-<br>In the Marketplace panel, search for “cxflow”
-[[/Images/gh2.png|Marketplace]]
-<br>Click on “Checkmarx CxFlow Action”
-[[/Images/gh3.png|Action]]
-<br>Select your version (only version v1.0-9.x supports CxSAST 9.x at the moment) and click the icon on the right to copy the action code to your clipboard.
-<br>Then on the left panel, replace this section with it:
-[[/Images/gh4.png|Action]]
-<br>Correct the indentation. Then enter your details or use GitHub Secrets (setup in your repository’s settings). You must provide more details (including the JIRA connection).
-<br>Here is a complete main.yml working example with GitHub Secrets. Notice the top section with the name of the workflow and the triggers configuration and also the bottom parameters.
-```yaml
-# This workflow is to automate Checkmarx SAST scans.  It runs on a push to the main branch.
-#
-# The following GitHub Secrets must be first defined:
-#   - CHECKMARX_URL
-#   - CHECKMARX_USER
-#   - CHECKMARX_PASSWORD
-#   - CHECKMARX_CLIENT_SECRET
-#
-# The following variables must be inserted below:
-#   - <ProjectName>
-#
-# Update the 'team' field to reflect the team name used in Checkmarx.
-#
-# For full documentation, including a list of all inputs, please refer to the README https://github.com/checkmarx-ts/checkmarx-cxflow-github-action
-
-name: Checkmarx SAST Scan
-on:
-  push:
-    branches:
-      - main
-      - master
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-      - name: Checkmarx CxFlow Action
-        uses: checkmarx-ts/checkmarx-cxflow-github-action@v1.4 #Github Action version
-        with:
-          project: ${{ secrets.CHECKMARX_PROJECT }} # <-- Insert Checkmarx SAST Project Name
-          team: ${{ secrets.CHECKMARX_TEAMS }}
-          checkmarx_url: ${{ secrets.CHECKMARX_URL }} # To be stored in GitHub Secrets.
-          checkmarx_username: ${{ secrets.CHECKMARX_USER }} # To be stored in GitHub Secrets.
-          checkmarx_password: ${{ secrets.CHECKMARX_PASSWORD }} # To be stored in GitHub Secrets.
-          checkmarx_client_secret: ${{ secrets.CHECKMARX_CLIENT_SECRET }} # To be stored in GitHub Secrets.
-          break_build: false
-          scanners: sast
-          bug_tracker: JIRA
-          jira_url: ${{ secrets.JIRA_URL }}
-          jira_username: ${{ secrets.JIRA_USERNAME }}
-          jira_token: ${{ secrets.JIRA_TOKEN }}
-          jira_project: ${{ secrets.JIRA_PROJECT }}
-          jira_issue_type: 'Application Security Bug'
-          jira_open_transition: 'In Progress'
-          jira_close_transition: 'Done'
-          jira_open_status: 'Backlog,Selected for Development,In Progress'
-          jira_closed_status: 'Done'
-          params: --namespace=${{ github.repository_owner }} --repo-name=${{ github.event.repository.name }} --branch=${{ github.ref }} --cx-flow.filterSeverity --cx-flow.filterCategory --jira.priorities.High=High --jira.priorities.Medium=Medium --jira.priorities.Low=Low --jira.priorities.Informational=Lowest
-```
-<br>Click “Start commit” then “Commit new file” to complete the process. This will trigger the workflow automatically since we are committing a new file to the main branch.<br>
-
-[[/Images/gh5.png|Commit]]
-### Step 3: Monitor the workflow execution
-<br>Click on “Actions”. You will see your workflow execution details, in yellow (in execution), green (succeeded) or red (failed). Click on it.<br>
-[[/Images/gh6.png|Monitor]]
-<br> Then click on “build”<br>
-[[/Images/gh7.png|Build]]
-<br> You now can see the execution logs.<br>
-[[/Images/gh8.png|Execution]]
-
-## <a name="actions">GitHub Actions with JIRA Integration(config-as-code)</a>
-### Pre-requisites
-* Have a JIRA project ready with the Application and Category custom fields (see previous tutorials)
-* Have a private GitHub repo (no webhook required)
 * Be familiar with config-as-code overrides
 
 ### Goal
@@ -1407,11 +1314,68 @@ jobs:
 <br> You now can see the execution logs.<br>
 [[/Images/gh8.png|Execution]]
 ### Extra configuration:
-<br>Additional parameters (passed via the params: field) can be found in the [Configuration Definitions section](https://github.com/checkmarx-ltd/cx-flow/wiki#configuration-details).<br>
+~~<br>Additional parameters (passed via the params: field) can be found in the [Configuration Definitions section](https://github.com/checkmarx-ltd/cx-flow/wiki#configuration-details).<br>~~
 
 <br>For example, only process Urgent and Confirmed results by adding this parameter:<br>
 ```
 --cx-flow.filter-state=Confirmed,Urgent
+```
+
+### Create a workflow without using config-as-code
+<br>Configure Jira Parameter in workflow yml file instead of cx.config. 
+
+<br>Here is a complete main.yml working example with GitHub Secrets. Notice the top section with the name of the workflow and the triggers configuration and also the bottom parameters.
+```yaml
+# This workflow is to automate Checkmarx SAST scans.  It runs on a push to the main branch.
+#
+# The following GitHub Secrets must be first defined:
+#   - CHECKMARX_URL
+#   - CHECKMARX_USER
+#   - CHECKMARX_PASSWORD
+#   - CHECKMARX_CLIENT_SECRET
+#
+# The following variables must be inserted below:
+#   - <ProjectName>
+#
+# Update the 'team' field to reflect the team name used in Checkmarx.
+#
+# For full documentation, including a list of all inputs, please refer to the README https://github.com/checkmarx-ts/checkmarx-cxflow-github-action
+
+name: Checkmarx SAST Scan
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+      - name: Checkmarx CxFlow Action
+        uses: checkmarx-ts/checkmarx-cxflow-github-action@v1.4 #Github Action version
+        with:
+          project: ${{ secrets.CHECKMARX_PROJECT }} # <-- Insert Checkmarx SAST Project Name
+          team: ${{ secrets.CHECKMARX_TEAMS }}
+          checkmarx_url: ${{ secrets.CHECKMARX_URL }} # To be stored in GitHub Secrets.
+          checkmarx_username: ${{ secrets.CHECKMARX_USER }} # To be stored in GitHub Secrets.
+          checkmarx_password: ${{ secrets.CHECKMARX_PASSWORD }} # To be stored in GitHub Secrets.
+          checkmarx_client_secret: ${{ secrets.CHECKMARX_CLIENT_SECRET }} # To be stored in GitHub Secrets.
+          break_build: false
+          scanners: sast
+          bug_tracker: JIRA
+          jira_url: ${{ secrets.JIRA_URL }}
+          jira_username: ${{ secrets.JIRA_USERNAME }}
+          jira_token: ${{ secrets.JIRA_TOKEN }}
+          jira_project: ${{ secrets.JIRA_PROJECT }}
+          jira_issue_type: 'Application Security Bug'
+          jira_open_transition: 'In Progress'
+          jira_close_transition: 'Done'
+          jira_open_status: 'Backlog,Selected for Development,In Progress'
+          jira_closed_status: 'Done'
+          params: --namespace=${{ github.repository_owner }} --repo-name=${{ github.event.repository.name }} --branch=${{ github.ref }} --cx-flow.filterSeverity --cx-flow.filterCategory --jira.priorities.High=High --jira.priorities.Medium=Medium --jira.priorities.Low=Low --jira.priorities.Informational=Lowest
 ```
 
 ## <a name="IASTintegrations">CxFlow IAST Integration Tutorial</a>
