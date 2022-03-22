@@ -1,1683 +1,160 @@
-## <a name="tableofcontents">Table of Contents</a>
-* [Requirements For Tutorials](#requirementsfortutorials)
-* [Quick Start](#quickstart)
-* [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-* [GitHub Webhook Tutorial](#github)
-    * [Prep](#githubprep)
-* [GitLab Webhook Tutorial](#gitlabWebhook)
-    * [Prep](#gitlabprep)
-* [GitLab CI/CD](#gitlabcicd)
-    * [Requirements](#gitlabcicdrequirements)
-    * [CI/CD Variables](#gitlabcicdvaiables)
-    * [Pipeline Configuration](#gitlabpipelineconfiguration)
-    * [Run Pipeline and review the results](#gitlabrunpipeline)
-* [Azure DevOps Webhook Tutorial](#azure)
-    * [Prep](#adoprep)
-* [Azure DevOps Pipeline](#adopipeline)
-    * [Windows Agents](#windowsagents)
-    * [Docker Container](#adopipelinedocker)
-    * [Configuration](#adopipelineconfiguration)
-    * [Upgrading to CxSAST v9.0 and Above](#adopipelinenine)
-    * [Environment Variables](#adopipelineenvironmentvariables)
-    * [Scripts](#adopipelinescripts)
-    * [Building](#adopipelinebuilding)
-    * [Wget Script](#adopipelinewget)
-* [Bitbucket Cloud Webhook Tutorial](#bitbucket)
-    * [Prep](#bitbucketprep)
-* [CxFlow CLI & JIRA Tutorial](#clijira)
-    * [Prep](#cliprep)
-    * [Triggering CLI Scans with CxFlow](#clitriggering)
-* [CxFlow Batch Mode Tutorial](#batch)
-    * [Requirements](#batchrequirements)
-    * [SMTP Server Prep](#smtpserverprep)
-    * [Triggering Scans with CxFlow](#batchtriggering)
-    * [EmailPNEVulns.ps1](#emailpne)
-* [GitHub Actions with JIRA Integration](#actions)
-* [CxFlow IAST Integration Tutorial](#IASTintegrations)
-    * [Prerequisites](#IASTprerequisites)
-    * [General Procedure](#IASTgeneralprocedures)
-    * [Sample Jenkins Pipeline](#IASTJenkinsPipeline)
-    * [Yaml - application.yml file](#IASTYaml)
-* [CxFlow SonarQube Integration](#SonarQubeIntegrations)
-* [CxSAST Branching Project](#branchedProject)
-    * [Steps to create branched project](#stepsForBranchProject)
-* [CxFlow CircleCI](#CxFlowCircleCI)
+* [Monitoring](#monitoring)
+* [Encryption](#encryption)
+* [External Scripting](#external)
+* [Main (Global) Properties](#main)
+* [Configuration Definitions](#configuration)
+  * [9.0 Configuration Changes](#nine)
+  * [Filtering](#filtering)
+  * [Excluding Files from Zip Archive](#excludezip)
+  * [Break build](#break)
+  * [Override SAST project setting](#override)
+  * [Create Branched Project](#branchProject)
+  * [Scan Queuing and Scan Queuing Timeout](#scanQueuing)
+* [WebHook Configuration](#webhook)
+  * [WebHook URL Parameters - Code](#code)
+  * [WebHook URL Override Parameters - Details](#details)
+* [Repository configuration blocks](#repository)
+  * [GitHub](#github)
+  * [GitLab](#gitlab)
+  * [Azure DevOps](#azure)
+  * [Bitbucket (Cloud and Server)](#bitbucket)
+* [JSON Config Override](#json)
+* [BugTrackers](#bugtrackers)
 
-<br/>
+CxFlow uses **Spring Boot** and, for Server Mode, it requires an `application.yml` file to drive the execution. The sections below outlines available properties and when/how they can be used in different execution modes. In addition, all the Spring Boot configuration rules apply. For additional information on Spring Boot, refer to 
+https://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-external-config.html
 
+Command-line arguments and environment variables prevail over values specified in `application.yml` file. To allow for bootstrapping the launch process with various configurations, especially with containers, CxFlow uses overrides on the command line using the `--property.name=Value` format as well as `PROPERTY_NAME` environment variable overrides.
 
-## <a name="requirementsfortutorials">Requirements For Tutorials:</a> 
-* Create a folder on the C:\ drive called CxFlow
-* Into this folder, download the latest CxFlow .jar for JDK8
-<br/>https://github.com/checkmarx-ltd/cx-flow/releases
-<br/>The Java 11 version will have -java11 at the end of the file name 
-<br/>**Note** This guide is using CxFlow version 1.6.12, if you download another version, input your version in the command below
-* Download the appropriate version of the example application.yml file for your CxSAST version from https://github.com/checkmarx-ts/cicd-examples/tree/master/cxflow/YML-templates
+All the relevant configuration is defined by the `application.yml` file that resides in the same directory as the JAR file, or if an explicit configuration override is provided on the command line as follows:
 
-<br/> Under the Checkmarx heading, you should enter your service account's username, password, and confirm the base-url. Under the Source Control heading please enter your token and web-hook token if you have entered a value for the web-token different from this guide's value of 12345. Finally, enter another port if you are using a port other than 8982.  **Note** Each lesson will walk through creating a personal access token in the source control.
-
-* Once the .yml is completely filled out including the personal access token, start CxFlow in webhook mode by opening CMD prompt/shell, navigate to your CxFlow directory (created above) and entering the following, after updating the path\to\CxFlow folder:
-```
-cd C:\CxFlow
-java -jar cx-flow-1.6.19.jar --spring.config.location="<path\to>\CxFlow\application.yml" --web
+```bash
+$ java -jar cx-flow-<version>.jar \
+    --spring.config.location=/path/to/application.yml
 ```
 
-<br/>**Note** The client-secret value included here is the correct value for CxSAST and is not actually a secret value. It is the OIDC client secret used for API login to Checkmarx.
+## <a name="main">Main (Global) Properties</a>
 
-* If following this guide for demo purposes, you can use ngrok to generate a resolvable address for your CxSAST manager. This guide includes ngrok in its examples
-    * Download ngrok from https://ngrok.com/download and unzip to the CxFlow folder
-    * Start ngrok on port 8982 by opening CMD and entering the following command:
-```
-cd C:\CxFlow
-ngrok http 8982
-```
-## <a name="quickstart">Quick Start</a>
-This quick start guide describes how to trigger a CxSAST scan on a Pull Request and a Push to a protected GitHub branch. Pushes to a protected branch will create GitHub Issues from the scan results.
+### Application Properties Sample
 
-Requirements:
-* Create a folder called CxFlow
-* Into this folder, download the latest CxFlow .jar for JDK8
-<br>https://github.com/checkmarx-ltd/cx-flow/releases
-<br>**Note** This guide is using CxFlow version 1.5.4, if you download another version, input your version in the command below
-* In the folder create a file titled application.yml
-* Add the text below to the application.yml file replacing any values enclosed in ###\<\>### with your appropriate value 
-<br> Under the Checkmarx heading, you should enter your service account's username, password, and confirm the base-url. Under the GitHub heading please enter your GitHub token and web-hook token if you have entered a value for the web-token different from this guide's value of 12345. Finally, enter another port if you are using a port other than 8982.
-<br>**Note** This .yml file is for CxSAST version 8.9. For later versions, navigate to the 9.0 link on the side bar
-<br>**Note** The client-secret value included here is the correct value for CxSAST and is not actually a secret value. It is the OIDC client secret used for API login to Checkmarx.
-
-```
-server:
-  port: 8982
-logging:
-  file:
-    name: flow.log
-
-cxflow:
-  bug-tracker: GitHub
-  bug-tracker-impl:
-    - GitHub
-  branches:
-    - main
-  filter-severity:
-  filter-category:
-    - SQL_Injection
-    - Stored_XSS
-    - Reflected_XSS_All_Clients
-  filter-cwe:
-  filter-status:
-  #mitre-url: https://cwe.mitre.org/data/definitions/%s.html
-  #wiki-url: https://custodela.atlassian.net/wiki/spaces/AS/pages/79462432/Remediation+Guidance
-  codebash-url: https://checkmarx-demo.codebashing.com/courses/
-
-checkmarx:
-  username: ###<username>###
-  password: ###<password>###
-  client-secret: 014DF517-39D1-4453-B7B3-9930C563627C
-  base-url: ###<CxSAST url or http://localhost>###
-  team: \CxServer\SP\Company
-  url: ${checkmarx.base-url}/cxrestapi
-  #WSDL Config
-  portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
-  sdk-url: ${checkmarx.base-url}/cxwebinterface/SDK/CxSDKWebService.asmx
-  portal-wsdl: ${checkmarx.base-url}/Portal/CxWebService.asmx?wsdl
-  sdk-wsdl: ${checkmarx.base-url}/SDK/CxSDKWebService.asmx?wsdl
-
-github:
-  webhook-token: 12345
-  token: ###<githubtoken>###
-  url: https://github.com
-  api-url: https://api.github.com/repos/
-  false-positive-label: false-positive
-  block-merge: true
-```
-* If following this guide for demo purposes, you can use ngrok to generate a resolvable address for your CxSAST manager. This guide includes ngrok in its examples
-    * Download ngrok from https://ngrok.com/download and unzip to the CxFlow folder
-    * Start ngrok on port 8982 by opening CMD and entering the following command:
-```
-ngrok http 8982
-```
-* Create an account at www.github.com
-* Create a public repository titled CxFlowGitHub
-* Import code from your favorite small demo codebase on github. This guide will use <br>https://github.com/psiinon/bodgeit
-* Create a token by clicking on your profile in upper right corner > settings
-    * Click Developer settings > Personal Access Tokens > Generate New Token
-    * Give the token a name, for example cxFlow-minimal, and both repo:status and public_repo scopes. 
-    * Ensure "Issues" are enabled on the project Settings > Options > Features > Issues
-[[/Images/guide1.png|Example name and scope for GitHub token]]
-    * Copy this token and keep it safe. It should be posted into the token \<\> of the application.yml
-* Once the .yml is completely filled out, start CxFlow in webhook mode by opening CMD prompt/shell, navigate to your CxFlow directory (created above) and entering the following, after updating the path\to\CxFlow folder:
-```
-java -jar cx-flow-1.6.19.jar --spring.config.location="<path\to>\CxFlow\application.yml" --web
-```
-* Create a webhook by selecting your profile and selecting the repo you just created
-    * Navigate to Settings > Webhooks > Add Webhook and fill in the details
-        * Payload URL: ngrok example: http://xxxxx.ngrok.io
-        * Content type:  application/json
-        * Secret: Webhook token from .yml file, in this example 12345
-        * Select Events:  Pull Requests, Pushes
-    * Click Add Webhook, there should be a checkmarx next to the hook name now
-* Open your IDE of choice. This demo will use IntelliJ
-    * Check out code using Check out from Version Control, input the URL for your repo example:
-<br>[https://github.com/<username\>/CxFlowGitHub](http://github.com)
-    * Open README.md and add a line, example: CxFlowMasterPush-Test1
-    * Commit to local git repo and push to origin with comments by clicking the following: VCS > Git > Commit File enter a message like CxFlow push to a protected branch
-    * Click commit and push
-    * Click Push and enter GitHub credentials on popup. Username is your username, password is the token you created above.
-* Navigate to the Checkmarx web portal. You should see a new scan in the CxSAST queue
-<br>Notice the project name is the RepoName-Branch
-<br>Notice the team is the GitHub organization. This is set by the team line in the .yml file. It auto creates a team if it does not exist. This can be overridden in the config file with the multi-tenant setting. Please see the CxFlow configuration page for more information.
-* When the scan finishes, you should see issues on the Issue tab of your GitHub repo 
-<br>[https://github.com/<username\>/CxFlowGitHub/issues](http://github.com/)
-* Examine the following issue CX SQL_Injection @ roost/basket.jsp [main]
-* Open the Checkmarx link and examine the finding
-* We will now trigger CxFlow from a Pull Request to a protected branch, from branch security-fix to main
-* Open IntelliJ and create a new local branch called security-fix VCS > Git > Branches > New Branch
-* Type security-fix and click ok
-* Open basket.jsp under the root folder and replace lines 53-55 with the following
-```Java
-//Statement stmt = conn.createStatement();
-//Security Fix
-PreparedStatement preparedStatement = con.prepareStatement(sql);
-try {
-//ResultSet rs = stmt.executeQuery("SELECT * FROM Baskets WHERE basketid = " + basketId);
-String sql = "SELECT * FROM Baskets WHERE basketid =?");
-preparedStatement.setString(1, basketId);
-ResetSet rs = preparedStatement.executeQuery();
-```
-* add the following to line 7 to import the correct package
-```
-<%@ page import="java.sql.PreparedStatement" %>
-```
-* Save the file, commit to the local repo and push to origin:
-    * File > Save All
-    * VCS > Git > Commit File and add commit message like added prepared statement on line 55
-    * Click Commit and Push, then Push
-* Navigate to GitHub
-    * Navigate to Pull Requests
-    * Click Compare and Pull Request > Create Pull Request
-    * Alternatively you can create the pull request through the IDE. In IntelliJ click VCS > Create Pull Request
-* In GitHub there will be some checks that have not finished yet - Checkmarx Scan
-* In the Checkmarx web portal there will be a new CxSAST scan where the project name is RepoName-Branch
-    * Once the scan finished you can see the post in the GitHub merge pull request comments with all the vulnerabilities found
-    * The basket.jsp SQLi is gone
-    * Click Merge Pull Request > Confirm Merge to accept the risk CxSAST has posted in the comments
-* After confirming the pull request, there will be a new CxSAST scan in the Checkmarx web portal for the main branch
-* In GitHub Issues there will be one fewer vulnerability
-* In the Checkmarx web portal, the CxFlowGitHub-main project will now have both solved and recurrent issues.
-
-## <a name="webhooktriggering">Triggering Webhook Scans with CxFlow</a>
-[Back to Table of Contents](#tableofcontents)
-* Open your IDE of choice. This tutorial will use IntelliJ
-    * Check out code using Check out from Version Control, input the URL for your repo example:
-<br/>https://github.com/<username\>/CxFlowBodgeit
-    * Open README.md and add a line, example: CxFlowMasterPush-Test1
-    * Commit to local git repo and push to origin with comments by clicking the following: VCS > Git > Commit File enter a message like CxFlow push to a protected branch
-    * Click commit and push
-    * Click Push and enter the source control credentials on popup. Username is your username, password is the personal access token you created.
-* Navigate to the Checkmarx web portal. You should see a new scan in the CxSAST queue
-<br/>**Notice** the project name is the RepoName-Branch
-<br/>**Notice** the team is the organization. This is set by the team line in the .yml file. It auto creates a team if it does not exist. This can be overridden in the config file with the multi-tenant setting. Please see the CxFlow configuration page for more information.
-* When the scan finishes, you should see issues on the Issue tab of your repo 
-<br/>[https://github.com/<username\>/CxFlowBodgeit/issues](http://github.com/)
-* Examine the following issue CX SQL_Injection @ root/basket.jsp [main]
-* Open the Checkmarx link and examine the finding
-* We will now trigger CxFlow from a Pull Request to a protected branch, from the branch security-fix to main
-* Open IntelliJ and create a new local branch called security-fix VCS > Git > Branches > New Branch
-* Type security-fix and click ok
-* Open basket.jsp under the root folder and replace lines 53-55 with the following
-```Java
-//Statement stmt = conn.createStatement();
-//Security Fix
-PreparedStatement preparedStatement = con.prepareStatement(sql);
-try {
-//ResultSet rs = stmt.executeQuery("SELECT * FROM Baskets WHERE basketid = " + basketId);
-String sql = "SELECT * FROM Baskets WHERE basketid =?");
-preparedStatement.setString(1, basketId);
-ResetSet rs = preparedStatement.executeQuery();
-```
-* add the following to line 7 to import the correct package
-```
-<%@ page import="java.sql.PreparedStatement" %>
-```
-* Save the file, commit to the local repo and push to origin:
-    * File > Save All
-    * VCS > Git > Commit File and add commit message like added prepared statement on line 55
-    * Click Commit and Push, then Push
-* Navigate to the source control in your browser
-    * Navigate to Pull Requests
-    * Click Compare and Pull Request > Create Pull Request
-    * Alternatively you can create the pull request through the IDE. In IntelliJ click VCS > Create Pull Request
-* In the pull request there will be some checks that have not finished yet - Checkmarx Scan
-* In the Checkmarx web portal there will be a new CxSAST scan where the project name is RepoName-Branch
-    * Once the scan is finished you can see the post in the pull request comments with all the vulnerabilities found
-    * The basket.jsp SQLi is gone
-    * Click Merge Pull Request > Confirm Merge to accept the risk CxSAST has posted in the comments
-* After confirming the pull request, there will be a new CxSAST scan in the Checkmarx web portal for the master branch
-* In Issues section of the source control there will be one fewer vulnerability
-* In the Checkmarx web portal, the CxFlowBodgeit-main project will now have both solved and recurrent issues. 
-
-## <a name="github">GitHub Webhook Tutorial</a>
-* [Prep](#githubprep)
-* [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-
-[Back to Table of Contents](#tableofcontents)
-<br/>
-
-This tutorial is designed to teach the following topics:
-
-* How to scan on a Pull Request to a Protected Branch
-* How to scan on a Push to Protected Branch
-* GitHub Issue Creation on Push to Protected Branch
-
-### <a name="githubprep">GitHub Prep</a>
-* Update the bugtracker section of the application.yml file with the following
-```yaml
-bug-tracker: GitHub
-  bug-tracker-impl:
-  - GitHub
-```
-* Create an account at www.github.com
-* Create a public repository titled CxFlowBodgeit
-* Import code from your favorite small demo codebase on github. This guide will use <br>https://github.com/psiinon/bodgeit
-* Create a token by clicking on your profile in upper right corner > settings
-    * Click Developer settings > Personal Access Tokens > Generate New Token
-    * Give the token a name, for example cxFlow-minimal, and both repo:status and public_repo scopes. 
-    * Ensure "Issues" are enabled on the project Settings > Options > Features > Issues
-[[/Images/guide1.png|Example name and scope for GitHub token]]
-    * Copy this token and keep it safe. It should be posted into the token \<\> of the application.yml
-    * After .YML file is completely filled out and saved, start CxFlow in webhook mode by opening a CMD prompt
-
-* Create a webhook by selecting your profile and selecting the repo you just created
-    * Navigate to Settings > Webhooks > Add Webhook and fill in the details
-        * Payload URL: ngrok example: https://xxxx.ngrok.io
-        * Content type:  application/json
-        * Secret: Webhook token from .yml file, in this example 12345
-        * Select Events:  Pull Requests, Pushes, Branch or tag deletion
-    * Click Add Webhook, there should be a checkmarx next to the hook name now
-* Continue to [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-
-## <a name="gitlabWebhook">GitLab Webhook Tutorial</a>
-* [Prep](#gitlabprep)
-* [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-
-[Back to Table of Contents](#tableofcontents)
-<br/>
-
-This tutorial is designed to teach the following topics:
-
-* How to scan on a Merge Request to a Protected Branch
-* How to scan on a Push to Protected Branch
-* GitLab Issue Creation on a Push to Protected Branch
-        
-### <a name="gitlabprep">GitLab Prep</a>
-##### [Top of Tutorial](#gitlabWebhook)
-* Update the bugtracker section of the application.yml file with the following
-```yaml
-bug-tracker: GitLab
-  bug-tracker-impl:
-  - GitLab
-```
-* Create an account at http://www.gitlab.com
-* Create a new private group called <yourname\>-checkmarx
-* Create a new subgroup called GitLab CxFlow
-* Create a new private project called CxFlowGitLab
-    * Import code from your favorite small demo codebase
-    * This tutorial will use https://github.com/psiion/bodgeit
-* Click Import Project \> Repo By URL
-    * Git Repository URL https://github.com/psiion/bodgeit
-    * Project Name = CxFlowGitLab
-    * Ensure the project's status is set to private and click Create Project
-* Create a token by clicking your profile in upper right corner >settings
-    * Click Access Tokens & add a personal access token
-    * Give the token api, read_user, write_repository, read_registry scopes
-    * Copy this token and keep safe - it should be pasted into the token: <> of the application.yml
-* After .YML file is completely filled out and saved, start CxFlow in webhook mode by opening a CMD prompt and typing the following
-
-* Create a webhook by selecting Projects>Your Projects and select the repo you just created 
-* Click Settings>Webhooks and fill in details
-    * URL = ngrok location of CxFlow that is running - example: https://xxxx.ngrok.io
-    * Secret = webhook-token: from .yml file - example: 12345
-    * Trigger = Push events, Merge request events
-    * Click Add Webhook
-* Continue to [Triggering Webhook Scans with CxFlow](#webhooktriggering) 
-
-## <a name="gitlabcicd">GitLab CI/CD</a>
-  * [Requirements](#gitlabcicdrequirements)
-  * [CI/CD Variables](#gitlabcicdvaiables)
-  * [Pipeline Configuration](#gitlabpipelineconfiguration)
-  * [Run Pipeline and review the results](#gitlabrunpipeline)
-
-[Back to Tutorials Table of Contents](#tableofcontents)
-
-There are several ways of integrating Checkmarx security scans into GitLab’s ecosystem. This document specifically outlines how to integrate GitLab with Checkmarx’s Containerized CxFlow CLI.
-Checkmarx integrates with GitLab, enabling the identification of new security vulnerabilities with proximity to their creation.  GitLab integration triggers Checkmarx scans as defined by the GitLab CI/CD pipeline.  Once a scan is completed, both scan summary information and a link to the Checkmarx Scan Results will be provided.  Both CxSAST and CxSCA are supported within the GitLab integration.
-
-The following steps represent the containerized CxFlow CLI integration flow:
-1. GitLab’s CI/CD pipeline is triggered (as defined in the .gitlab-ci.yml file)
-2. During the test stage of GitLab’s CI/CD pipeline, Checkmarx’s containerized CxFlow CLI is invoked
-3. CxFlow CLI triggers a security scan via the Checkmarx Scan Manager
-4. Results can be configured to be displayed with GitLab’s ecosystem or a supported bug tracker via CxFlow YAML configuration
-   * a. Results will be within Checkmarx Scan Results within the Checkmarx Manager Server
-   * b. Results can be accessed within GitLab’s Merge Request Overview (if the scan was initiated during a Merge Request)
-   * c. Results can be accessed within GitLab’s Issues if configured (or can be filtered into external bug tracker tools)
-   * d. Results can be accessed within GitLab’s security dashboard, if you have access to it (Gold/Ultimate packages or if your project is public)
-
-` ! Within GitLab, CxFlow CLI will zip the source directory of the repository and send it to the Checkmarx Scan Manager to perform the security scan `
- 
-##### [Top of Tutorial](#gitlabcicd)
-### <a name="gitlabcicdrequirements">Requirements</a>
-GitLab can access a running Checkmarx CxSAST Server with an up-to-date Checkmarx license
-If performing CxSCA scans, you must have a valid CxSCA license and GitLab must be able to access the CxSCA tenant
-To review scan results within GitLab’s Security Dashboard, you need the Gold/Ultimate tier or the GitLab project must be public
-  * To review results in the issue management of your choice (i.e. JIRA) configuration is needed in the CxFlow YAML file, please refer to [Bug Tracker documentation](https://github.com/checkmarx-ltd/cx-flow/wiki/Bug-Trackers-and-Feedback-Channels)
-
-##### [Top of Tutorial](#gitlabcicd)
-### <a name="gitlabcicdvaiables">CI/CD Variables</a>
-To allow for easy configuration, it is necessary to create environment variables with GitLab to run the integration.  For more information on GitLab CI/CD variables, visit here: [GitLab: CI/CD - Environment Variables](https://gitlab.com/help/ci/variables/README#gitlab-cicd-environment-variables)
-Edit the CI/CD variables under Settings → CI / CD → Variables and add the following variables for a CxSAST and/or CxSCA scan:
-
-[[/Images/gitlab_settings.png]]
-
-Variable/ Inputs     | Value 
---------------------|-------------------
-GITLAB_TOKEN | <p>API token to create Merge Request Overview entries, should have “api” privileges. <br>To create a personal token, click your GitLab profile in the upper right corner >settings <br><br>- Click Access Tokens and add a personal access token.Click Access Tokens and add a personal access token. <br>- Give the token api, read_user, write_repository, read_registry scopes. <br><br> For additional information on creating a Personal Access Token, refer to [GitLab: Personal Access Tokens](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) </p> 
-CX_FLOW_BUG_TRACKER   (Type: Variable)| Type of bug tracking ('GitLabDashboard' or ‘GitLab’).  For vulnerabilities to be exported to GitLab’s Dashboard, use ‘GitLabDashboard’ and for vulnerabilities to be added to GitLab’s Issues, use ‘GitLab’  For more details on complete list of Bug Trackers, please refer to [CxFlow Configuration](https://github.com/checkmarx-ltd/cx-flow/wiki/Configuration) 
-CX_FLOW_ENABLED_VULNERABILITY_SCANNERS | Vulnerability Scanners (sast, sca, ast, cxgo). Multiple comma separated values allowed.
-CHECKMARX_PASSWORD   (Type: Variable) | Password for CxSAST 
-CHECKMARX_SERVER   (Type: Variable) | The base URL of CxSAST Manager Server (i.e. https://checkmarx.company.com) 
-CHECKMARX_USERNAME   (Type: Variable) | User Name for the CxSAST Manager.  User must have ‘SAST Scanner’ privileges.  For more information on CxSAST roles, please refer to [CxSAST / CxOSA Roles and Permissions](https://checkmarx.atlassian.net/wiki/spaces/KC/pages/1178009601/CxSAST+CxOSA+Roles+and+Permissions+v9.0.0+and+up) 
-CHECKMARX_TEAM   (Type: Variable) | Checkmarx Team Name (i.e. /CxServer/teamname) 
-CHECKMARX_CLIENT_SECRET | Checkmarx OIDC Client Secret
-SCA_TENANT   (Type: Variable) | The name of the CxSCA Account (i.e. SCA-CompanyName).  **Only needed if you have a valid license for CxSCA** 
-SCA_USERNAME   (Type: Variable) | The username of the CxSCA Account.  **Only needed if you have a valid license for CxSCA**  
-SCA_PASSWORD   (Type: Variable) | The password of the CxSCA Account.  **Only needed if you have a valid license for CxSCA** 
-CXGO_CLIENT_SECRET | Client-Secret needed for AST Cloud (CxGo).
-AST_API_URL | API URL for AST scan
-AST_WEBAPPURL | WebApp URL for AST scan
-AST_CLIENT_ID | Client-ID configured within AST. 
-AST_CLIENT_SECRET | Client-Secret within AST.
-PARAMS | Any additional parameters for CxFlow. For a full list of all the parameters, check [here](https://github.com/checkmarx-ltd/cx-flow/wiki/Configuration)
-
-###### <a name="configfile">GitLab Configuration File example</a>
-
-The gitlab configuration file is stored at a remote location within the cxflow repo. It can be directly used as a template using the following syntax.
-
-```yaml
-include: 'https://raw.githubusercontent.com/checkmarx-ltd/cx-flow/master/templates/gitlab/v1/Checkmarx.gitlab-ci.yml'
-
-```
-
-##### [Top of Tutorial](#gitlabcicd)
-### <a name="gitlabpipelineconfiguration">Pipeline Configuration</a>
-The GitLab CI/CD pipeline is controlled by a file named ‘.gitlab-ci.yml’ located in the root directory of the project.  Please refer to [GitLab: CI YAML](https://docs.gitlab.com/ee/ci/yaml/README.html) for more info.
-
-`! It is suggested not to over-pollute your companies already existing '.gitlab-ci.yml' file.  Instead, create a new YAML file in the root directory named ‘.checkmarx.yml’ and include it in ‘.gitlab-ci.yml’`
-
-` # Note that image is a docker container maintained by Checkmarx`
-#### .checkmarx.yml (For SAST Scan)
-```yaml
-include: 'https://raw.githubusercontent.com/checkmarx-ltd/cx-flow/master/templates/gitlab/v1/Checkmarx.gitlab-ci.yml'
-
-variables:
-    CX_FLOW_ENABLED_VULNERABILITY_SCANNERS: sast
-    CX_TEAM: "/CxServer/MP"
-    CHECKMARX_USERNAME: $CX_USERNAME
-    CHECKMARX_PASSWORD: $CX_PASSWORD
-    CHECKMARX_BASE_URL: $CHECKMARX_SERVER
-    CHECKMARX_CLIENT_SECRET: $CHECKMARX_CLIENT_SECRET
-  
-stages:
-  - scan
-
-```
-
-#### .gitlab-ci.yml
-```yaml
-include: '.checkmarx.yml'
-
-stages:
-  - scan
-
-```
-
-##### [Top of Tutorial](#gitlabcicd)
-### <a name="gitlabrunpipeline">Run Pipeline and review the results</a>
-####Run pipeline
-To run a Checkmarx scan, you need to trigger the pipeline.  The trigger is based on the .gitlab-ci.yml and in the provided sample above, it will be triggered on Merge Requests and on changes to the main branch
-* For information on triggering a pipeline scan, please refer to [GitLab: triggering a pipeline](https://docs.gitlab.com/ee/ci/triggers/README.html#triggering-a-pipeline)
-* For information on Merge Requests, please refer to [GitLab: Merge Requests](https://docs.gitlab.com/ee/user/project/merge_requests/)
-
-#### Review results
-While the scan results will always be available in the Checkmarx UI, users can also access results within the GitLab ecosystem.  Currently there are three different ways to review results from the scan:
-* Merge Request Overview
-* GitLab Issues
-* Security Dashboard
-
-#### Merge Request Discussion
-When you have configured the .gitlab-ci.yml file to scan on merge_requests issues (please refer to [GitLab: Pipelines for Merge Requests](https://docs.gitlab.com/ee/ci/merge_request_pipelines/)), a high level report of the Checkmarx scan will be displayed within GitLab Merge Request Overview.  
-
-An example of a Merge Request with a Checkmarx scan report can be found in the below image.
-[[/Images/gitlab_merge_request.png]]
-
-#### GitLab Issues
-When you have configured the BUG_TRACKER variable to use “GitLab”, CxSAST and CxSCA issues found in Checkmarx will be opened within [GitLab Issues](https://docs.gitlab.com/ee/user/project/issues/)
-
-For more information on GitLab issues, please refer to GitLab: Issues
-
-An example of Issues created can be found in the below image.
-[[/Images/gitlab_issues.png]]
-
-#### Security Dashboard
-With the Gold/Ultimate tier for GitLab, or if the project is public, you can review results in GitLab’s Security Dashboard.For information on GitLab’s Security Dashboard, please refer to [GitLab: Security Dashboard](https://docs.gitlab.com/ee/user/application_security/security_dashboard/index.html)
-
-An example of vulnerabilities displayed in the Security Dashboard can be found in the below image.
-##### [Top of Tutorial](#gitlabcicd)
-
-## Sample GitLab config files for different scanners
-
- * [GitLab config for AST](https://github.com/checkmarx-ltd/cx-flow/blob/master/src/main/resources/samples/gitlab/gitlab-ast-sample.yml)
- * [GitLab config for SAST and SCA combined](https://github.com/checkmarx-ltd/cx-flow/blob/master/src/main/resources/samples/gitlab/gitlab-sast-sca-sample.yml)
- * [GitLab config for AST Cloud](https://github.com/checkmarx-ltd/cx-flow/blob/master/src/main/resources/samples/gitlab/gitlab-astcloud-sample.yml)
- * [GitLab config for SCA](https://github.com/checkmarx-ltd/cx-flow/blob/master/src/main/resources/samples/gitlab/gitlab-sca-sample.yml)
-
-## <a name="azure">Azure DevOps Webhook Lab</a>
-* [Prep](#adoprep)
-* [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-
-[Back to Tutorials Table of Contents](#tableofcontents)
-<br/>
-This tutorial is designed to teach the following topics:
-
-* How to  scan on a Merge Request to a Protected Branch
-* How to  scan on a Push to Protected Branch
-* Azure Work Item creation on a Push to Protected Branch
-
-### <a name="adoprep">Azure DevOps Prep</a>
-* Update the bugtracker section of the application.yml file with the following
-```yaml
-bug-tracker: Azure
-  bug-tracker-impl:
-  - Azure
-```
-* Create an account at https://azure.microsoft.com/en-us/services/devops/
-* Create a new organization if one does not already exist
-* Create a new private project called CxFlowBodgeit
-    * Make sure repo type is Git under Advanced
-* Click Repos & Import code from your favorite small demo codebase on GitHub
-    * This tutorial will use https://github.com/psiinon/bodgeit 
-* Create a token by clicking your profile in upper right corner > Personal Access Tokens
-    * Give the token a name and change Expiration to Custom defined and set to a year
-    * Give the token full access to Work Items, Code, Build, Release
-    * Copy this token and keep safe - it should be pasted into the token: <> of the application-azure.yml
-* After .YML file is completely filled out and saved, start CxFlow in webhook mode 
-* Create a webhook by selecting in the upper left corner Azure DevOps &  select the new repo you just created 
-* Create a Webhook for Merge Requests
-    * Click Project Settings \> Service hooks \> Create subscription and fill in details
-    * Click Web Hooks then Next
-        * Change drop down to Pull request created
-        * Repository = CxFlowADO
-        * Branch = main
-        * URL = https://<cxflow\>/ado/pull 
-        * **Note** <cxflow\> is https ngrok location of CxFlow that is running
-        * Example: https://xxxxx.ngrok.io/ado/pull
-        * Basic authentication username = webhook-token: left side of : from .yml file - example: cxflow
-        * Basic authentication password = webhook-token: right side of : from .yml file - example: 12345
-    * Click Test and a green check should appear, then click Finish
-* Create a Webhook for Push to Master
-    * Click Project Settings > Service hooks >  Create subscription and fill in details
-    * Click Web Hooks then Next
-        * Change drop down to Code pushed
-        * Repository = CxFlowADO
-        * Branch = main
-        * URL = https://<cxflow\>/ado/push 
-        * **Note** <cxflow\> is https ngrok location of cxflow that is running
-        * Example: https://xxxxx.ngrok.io/ado/push
-        * Basic authentication username = webhook-token: left side of : from .yml file - example: cxflow
-        * Basic authentication password = webhook-token: right side of : from .yml file - example: 12345
-    * Click Add Webhook 
-* Continue to [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-
-##### [Top of Tutorial](#azure)
-
-## <a name="adopipeline">Azure DevOps Pipeline</a>
-* [Windows Agents](#windowsagents)
-* [Docker Container](#adopipelinedocker)
-* [Configuration](#adopipelineconfiguration)
-* [Upgrading to CxSAST v9.0 and Above](#adopipelinenine)
-* [Environment Variables](#adopipelineenvironmentvariables)
-* [Scripts](#adopipelinescripts)
-* [Building](#adopipelinebuilding)
-* [Wget Script](#adopipelinewget)
-
-[Back to Tutorials Table of Contents](#tableofcontents)
-<br/>
-This documentation is to help organizations create and run CxFlow in Azure DevOps (ADO) Pipelines.
-<br/>The key features of doing this are:
-
-* Utilize CxFlow as a Stage/Task in ADO Pipelines
-* Automatically determine matching variables between the Azure Pipeline and Checkmarx
-     * Variables can optionally be statically set by the developer team
-* Automatically generating work items from the pipeline if required
-* Cross platform Azure DevOps Agent support
-    * Docker image for cross organisation updating
-    * Updating the image will update all projects configurations
-* Ability to create custom workflows for pipelines to run via the endpoint script
-    * Run multi-stage CxFlow jobs
-<br/>Below are examples of Azure DevOps Pipeline YAML files that use CxFlow to scan the code and create [Work Items](https://docs.microsoft.com/en-us/azure/devops/boards/work-items/about-work-items?view=azure-devops&tabs=agile-process) with vulnerabilities. CxFlow is invoked with custom workflow(s) that an organization might require.
-
-### <a name="windowsagents">Windows Agents</a>
-##### [Top of Tutorial](#adopipeline)
-This Windows based script is called entrypoint.ps1 which is the Powershell script that allows developers to run a wrapper around CxFlow. This can be distributed to all (security focused) Agents in the environment along with the application.yml and the Java archive of CxFlow.
-<br/> **Auto-downloader**
-<br/> The Powershell script has the ability to download automatically the current release of CxFlow as a Jar off the GitHub Releases. This feature can be disabled in environments that do not allow out-bound connections to the internet or downloading of binaries.
-
-```yaml
-trigger:
-- main
-
-pool:
-  name: Agents
-  vmImage: 'CxAgent'
-
-stages:
-- stage: Security
-  jobs:
-  - job: CxFlow
-    steps:
-    # This will have to be present on the agent
-    - task: PowerShell@2
-      inputs:
-        # Full or Relative path to Powershell script
-        filePath: '.\entrypoint.ps1'
-```
-### <a name="adopipelinedocker">Docker Containers</a>
-##### [Top of Tutorial](#adopipeline)
-The docker container version of CxFlow runs the exact same code as the Linux based Agents do. The only primary difference is that you can create a Docker image (container all the code and configuration) in a single binary which is immutable and can be distributed by using Docker Registries.
-
-```yaml
-pool:
-  vmImage: 'ubuntu-latest'
-
-stages:
-- stage: Security
-  jobs:
-  - job: CxFlow
-    steps:
-    # This step might not be needed if Docker is pre installed
-    - task: DockerInstaller@0
-      inputs:
-        dockerVersion: '17.09.0-ce'
-    # Run CxFlow
-    - bash: docker run -v `pwd`:/code --rm --env-file <(env) organisation/cxflow-azure:latest
-      env:
-        # Required Settings
-        AZURE_ACCESS_TOKEN: $(System.AccessToken)
-        CHECKMARX_PASSWORD: $(CHECKMARX_PASSWORD)
-```
-### <a name="adopipelineconfiguration">Configuration</a>
-##### [Top of Tutorial](#adopipeline)
-The application.yml is where most of the static settings are stored that do not change. These can be configured per organisation and nothing sensitive should be stored in this file unless encrypted (encrypt them using [Jasypt](http://www.jasypt.org/)).
-
-```yaml
-# ...
-checkmarx:
-  username: ${CHECKMARX_USER}
-  password: ${CHECKMARX_PASSWORD}
-  client-secret: 014DF517-39D1-4453-B7B3-9930C563627C
-  base-url: ${CHECKMARX_URI}
-  multi-tenant: false
-  scan-preset: ${CHECKMARX_PRESET:Checkmarx Default}
-  configuration: Default Configuration
-  team: ${CHECKMARX_TEAM:\CxServer\SP\Company}
-  preserve-xml: true
-  incremental: false
-
-azure:
-  token: ${AZURE_ACCESS_TOKEN}
-  url: ${AZURE_URL}
-  api-version: 5.0
-  issue-type: issue
-  closed-status: Closed
-  open-status: Active
-  false-positive-label: false-positive
-  block-merge: true
-```
-### <a name="adopipelinenine">When Upgrading to CxSAST v9.0 and above</a>
-##### [Top of Tutorial](#adopipeline)
-When updating to CxSAST version 9.0 or above, the REST API changes so CxFlow needs to swap to version 9.0 support and some configuration changes need to be done. This requires the following changes:
-<br/>More information can be found on the CxSAST Version 9.0 page
-
-```yaml
-# ...
-checkmarx:
-  version: 9.0  
-  client-id: resource_owner_client
-  client-secret: 014DF517-39D1-4453-B7B3-9930C563627C
-  scope: access_control_api sast_rest_api
-  # ...
-  team: /CxServer/Checkmarx/CxFlow
-```
-The Team syntax changes from version 8.9 to 9.0. Originally back-slashes are now forward-slashes.
-
-### <a name="adopipelineenvironmentvariables">Environment Variables</a>
-##### [Top of Tutorial](#adopipeline)
-
-Here is a list the different variables that can be passed into the Docker environment or the endpoint.sh script.
-
-Name | Required? | Description
---------------------|-------------------|----------------------
-AZURE_ACCESS_TOKEN | Yes | This is the token that is used to clone the repository and open/edit/close Work Items. You can use the Azure System.AccessToken
-AZURE_URL| No | This is the URL to the organisation in Azure. Default is System.TeamFoundationCollectionUri
-CHECKMARX_URI | Yes | The URL/URI of where Checkmarx is hosted. This can be built in by default by editing the application.yml.
-CHECKMARX_USERNAME | Yes | Username of the Checkmarx user (typically a service scanner account)
-CHECKMARX_PASSWORD | Yes | Password for the Checkmarx user. This should be a Azure Pipeline Secrets or encrypted using Jasypt (see CXFLOW_KEY section).
-CHECKMARX_PROJECT | No | Project name in Checkmarx. The Default is the Azure Project name (Build.Repository.Name). This can work along side the project-script feature of CxFlow.
-CHECKMARX_TEAM | No | Project Team that the project should be under. Default \CxServer\SP\Company. This can be built in by default by editing the application.yml. This can work along side the team-script feature of CxFlow.
-CHECKMARX_PRESET | No | Project Preset to use. Default is Checkmarx Default
-CXFLOW_KEY | No | This key is used for decryption of the tokens or sensitive data using Jasypt. By Default, the application will not decrpt anything.
-CXFLOW_KEY_ALGORITHM | No | Custom algorithm you want to use with Jasypt. The default value is PBEWITHHMACSHA512ANDAES_256.
-
-### <a name="adopipelinescripts">Scripts</a>
-##### [Top of Tutorial](#adopipeline)
-These scripts are used on an Azure DevOps Agent as part of a Pipeline. They provide a wrapper around CxFlow to automatically pull out various [built-in Azure Pipeline variables](https://docs.microsoft.com/en-us/azure/devops/pipelines/build/variables?view=azure-devops&tabs=yaml) to provide a seamless experience for organizations. Many of the variables are dictated based on environment variables passed into the Docker container at run time or the application.yml.
-<br/>These can be updated to your requirements and can be different from organization-to-organization.
-<br/>The entrypoint.sh script is to support both Linux based agents and it’s the entry point for the Docker image.
-
-### <a name="adopipelinebuilding">Building</a>
-##### [Top of Tutorial](#adopipeline)
-**Docker Image**<br/>
-We recommend that organizations create a git repository of these files to track changes and easily deploy the images for all pipelines in the organisation in a private registry. 
-<br/>Note: This Docker image can be used for any pipelines as long as the ADO variables being supplied are updated to corresponding build systems/bug tracking systems.
-<br/>**Command Line Interface**
-<br/> In the working directory of the source code, run the following commands:
-
-```shell
-# Building the Docker image
-docker build -t organisation/cxflow .
-
-# Pushing image to registry
-docker push private-registry:5000/organisation/cxflow
-```
-
-Feel free to change the name of the image to anything but make sure that the pipelines match the container name.
-
-<br/>**Build CxFlow using an Azure Pipeline**
-<br/>If you have created a separate repository in Azure DevOps and use this simple pipeline to build and push the Docker image into an internal registry. This allows for organisations to automatically make updates to CxFlow, commit the changes, build the Docker container and push them to a globally accessible directory.
-
-```yaml
-# This Azure Pipeline is for building Docker images using Azure
-pool:
-  vmImage: 'ubuntu-latest'
-
-variables:
-  imageName: 'organisation/cxflow-azure'
-
-steps:
-- task: Docker@2
-  displayName: Login
-  inputs:
-    command: login
-    containerRegistry: dockerRegistryServiceConnection1
-- task: Docker@2
-  displayName: Build and Push Image
-  inputs:
-    repository: $(imageName)
-    command: 'buildAndPush'
-    Dockerfile: '**/Dockerfile'
-```
-
-### <a name="adopipelinewget">Wget Script</a>
-##### [Top of Tutorial](#adopipeline)
-Alternatively, you can download the CxFlow jar directly from the GitHub release page and run using the shell command below to scan the workspace and open work items.
-
-```yaml
-pool:
-  vmImage: 'ubuntu-latest'
-
-stages:
-- stage: Security
-  jobs:
-  - job: CxFlow
-    steps:
-    - task: CmdLine@2
-      inputs:
-        script: |
-      wget -O cxflow.jar https://github.com/checkmarx-ltd/cx-flow/releases/download/1.6.19/cx-flow-1.6.19.jar
-      java -version
-      whoami
-      pwd
-      java -jar cxflow.jar --spring.config.location="./application.yml" --project  --cx-project="InsertCheckmarxProjectNameHere" --alt-project="InsertADOProjectNameHere" --namespace="$(System.TeamProject)" --repo-name="$(Build.Repository.Name)" --branch="$(Build.SourceBranchName)"
-
-```
-
-## <a name="bitbucket">Bitbucket Cloud Webhook Tutorial</a>
-* [Prep](#bitbucketprep)
-* [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-  
-[Back to Table of Contents](#tableofcontents)
-<br/>
-
-This tutorial is designed to teach the following topics:
-* How to scan on a Merge Request to a Protected Branch
-* How to scan on a Push to Protected Branch which opens tickets in JIRA
-
-### <a name="bitbucketprep">Bitbucket Prep</a>
-##### [Top of Tutorial](#bitbucket)
-* Login or sign up for an account at https://www.bitbucket.org
-* **Note** Use the same email address you used or will use to setup JIRA
-* Ensure JIRA & the application.yml are setup according to [CxFlow CLI & JIRA](#clijira)
-* [Connect JIRA and Bitbucket](https://support.atlassian.com/bitbucket-cloud/docs/connect-bitbucket-cloud-to-jira-software-cloud/)
-* Create a new private repository named CxFlowBodgeit by clicking the + button on the sidebar
-* Click Import repository to import code from your favorite small demo codebase on GitHub
-    * This tutorial will use https://github.com/psiinon/bodgeit 
-* Create a token by clicking your profile in lower-left corner & Personal settings
-    * Click App Passwords & Create app password
-    * Create a Label (i.e. CxFlow)
-    * Give the token all Read/Write access to Pull requests & Webhooks
-    * Copy this token and keep safe - it should be pasted into the token: <> of the application.yml
-    * **Note** The token in the YML file should follow the format <UserName>:<Token>
-* Once the .YML file is completely filled out and saved, start CxFlow in webhook mode 
-* In Bitbucket, create a webhook by selecting Repositories & select the new repo you just created 
-* Click Repository settings>Webhooks>Add Webhook and fill in details
-    * Title = CxFlow
-    * URL = ngrok location of cxflow that is running + ?token=webtoken from yml file - example: https://xxxxx.ngrok.io?token=12345
-* Choose from a full list of triggers = Push, Pull Request Created
-* Click Save
-* Continue to [Triggering Webhook Scans with CxFlow](#webhooktriggering)
-
-##### [Top of Tutorial](#bitbucket)
-
-## <a name="clijira">CxFlow CLI & JIRA Tutorial</a>
-* [Prep](#cliprep)
-* [Triggering CLI Scans with CxFlow](#clitriggering)
-* [Back to Tutorials Table of Contents](#tableofcontents)
-<br/>
-
-This tutorial is designed to teach the following topics:
-* How to configure a Jira project for CxFlow
-* Automated ticket creation using CxFlow CLI
-* Scanning via CxFlow CLI
-
-### <a name="cliprep">Jira Prep</a>
-##### [Top of Tutorial](#clijira)
-* Sign up for free Atlassian Cloud account at https://www.atlassian.com/try/cloud/signup?bundle=jira-software&edition=free
-* **Note** If your company email is already associated with an Atlassian account, to follow this guide:
-    * Open an incognito browser window
-    * Navigate to https://www.atlassian.com/try/cloud/signup?bundle=jira-software&edition=free
-    * Use a personal or other email account to create an account
-* During the auto-setup  choose the following options
-    * I am experienced with Jira
-    * My team is experienced with agile methodologies
-    * We spend our time working on fixing bugs
-    * We have a flexible schedule to finish our work
-* Create a new project & choose a Kanban project
-    * Project Name = APPSEC
-    * Project Key = APPSEC
-    * **Note** The 'Jira Project' field in the .yml file corresponds to this 'Project Key' and is case sensitive
-* Create an API token from your Atlassian account: 
-    * Log in to https://id.atlassian.com/manage-profile/security/api-tokens
-    * Click Create API token.
-    * From the dialog that appears, enter ‘CxFlow’ and click Create.
-    * Click Copy to clipboard, then paste the token to your script, or elsewhere to save: it should be pasted into the token: <\> of the application.yml
-* Create a custom field for this project and issue type screen by clicking the settings wheel in the top right  corner
-    * Click Issues \> Custom Fields \> Create Custom Field
-    * Click Tutorialels and give it a name “Application”
-    * Description = CxSAST Project
-    * Select the checkboxes next to APPSEC: Kanban Bug Screen & APPSEC: Kanban Default Issue Screen
-    * Click Update
-* Create another custom field for Category
-    * Name = Category
-    * Description = CxSAST Vulnerability Type
-    * Select the checkboxes next to APPSEC: Kanban Bug Screen & APPSEC: Kanban Default Issue Screen
-    * Click Update
-
-### <a name="clitriggering">Triggering Scans with CxFlow</a>
-##### [Top of Tutorial](#clijira)
-
-* Update the bugtracker section of the application.yml file with the following
-```yaml
-bug-tracker: JIRA
-  #bug-tracker-impl:
-```
-* After the .YML file is completely filled out and saved
-* The following command clones a github repo, creates a CxSAST scan for the cloned repo, and creates tickets according to the .yml file
-```
-cd C:\CxFlow
-git clone https://github.com/ethicalhack3r/DVWA.git 
-cd C:\CxFlow
-java -jar cx-flow-1.6.19.jar --spring.config.location="C:\CxFlow\application.yml" --scan --f="./DVWA" --cx-team="CxServer\SP\Company" --cx-project="DVWA" --app="DVWA"
-```
-* **Note** The url for the jira section of the .yml file should be the one assigned to you when you first start your Jira account, for example 
-```
-url: https://<username>.atlassian.net/
-```
-* The following command opens tickets for a CxSAST project’s last finished scan according to the .yml file
-
-```
-cd C:\CxFlow
-java -jar cx-flow-1.6.19.jar --spring.config.location="C:\CxFlow\application.yml" --project --cx-team="CxServer\SP\Company" --cx-project="DVWA" --app="DVWA"
-```
-* Open the APPSEC project in Jira and note the vulnerabilities that have been opened
-
-### Bonus
-* You can kick off batch mode ticket creation in any Linux pipeline by supplying the application.yml file and using the following code to download CxFlow and run
-* **Note** Replace cx-project and app flags with environment variables relevant to the pipeline.  wget can also be used instead of curl
-```
-apk add --update curl
-curl -O -k https://github.com/checkmarx-ltd/cx-flow/releases/download/1.6.19/cx-flow-1.6.19.jar
-java -jar cx-flow-1.6.19.jar --spring.config.location="./application.yml" --scan --f=. --cx-team="CxServer" --cx-project="Bodgeit" --app="Bodgeit"
-```
-* [Back to Tutorials Table of Contents](#tableofcontents)
-
-## <a name="batch">CxFlow Batch Mode Tutorial</a>
-* [Requirements](#batchrequirements)
-* [SMTP Server Prep](#smtpserverprep)
-* [Triggering Scans with CxFlow](#batchtriggering)
-* [EmailPNEVulns.ps1](#emailpne)
-
-[Back to Tutorials Table of Contents](#tableofcontents)
-<br/>
-
-This tutorial is designed to teach the following topics:
-* Run CxFlow CLI with XML results output
-* Automate email notifications on Proposed Not Exploitable Vulnerabilities using the [EmailPNEVulns.ps1](#emailpne) script below
-
-### <a name="batchrequirements">Requirements:</a>
-##### [Top of Tutorial](#batch)
-* Create a folder on the C:\ drive called CxFlow
-* Into this folder, download the latest CxFlow .jar for JDK8
-<br/>https://github.com/checkmarx-ltd/cx-flow/releases
-<br/>The Java 11 version will have -java11 at the end of the file name 
-<br/>**Note** This guide is using CxFlow version 1.6.12, if you download another version, input your version in the command below
-* Create a new file called EmailPNEVulns.ps1 in C:\Flow with the text at the bottom of the page and replace any values surrounded in ###<\>### with your appropriate values, see [SMTP Server Prep](#smtpserverprep) steps below
-* In the same folder create a file titled application-email.yml
-* Add the text below to the application-email.yml file replacing any values enclosed in ###\<\>### with your appropriate value 
-<br/> Under the Checkmarx heading, you should enter your service account's username, password, and confirm the base-url. Under the GitHub heading please enter your GitHub token and web-hook token if you have entered a value for the web-token different from this guide's value of 12345. Finally, enter another port if you are using a port other than 8982.
-<br/>**Note** This .yml file is for CxSAST version 8.9. For later versions, navigate to the 9.0 link on the side bar
-<br/>**Note** The client-secret value included here is the correct value for CxSAST and is not actually a secret value. It is the OIDC client secret used for API login to Checkmarx.
 ```yaml
 server:
-  port: 8982
-logging:
-  file:
-    name: flow.log
-
-cxflow:
-  bug-tracker: CxXml
-  bug-tracker-impl:
-  - CxXml
-  filter-severity:
-  filter-category:
-  - SQL_Injection
-  - Stored_XSS
-  - Reflected_XSS_All_Clients
-  filter-cwe:
-  filter-status:
-     - Proposed Not Exploitable
-
-checkmarx:
-  username: ###<cxsast username>###
-  password: ###<cxsast password>###
-  client-secret: 014DF517-39D1-4453-B7B3-9930C563627C
-  base-url: ###<CxSAST url or http://localhost>###
-  team: \CxServer\SP\Company
-  url: ${checkmarx.base-url}/cxrestapi
-  #WSDL Config
-  portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
-  sdk-url: ${checkmarx.base-url}/cxwebinterface/SDK/CxSDKWebService.asmx
-  portal-wsdl: ${checkmarx.base-url}/Portal/CxWebService.asmx?wsdl
-  sdk-wsdl: ${checkmarx.base-url}/SDK/CxSDKWebService.asmx?wsdl
-  preserve-xml: true
-  
-cx-xml:
-  file-name-format: "xmlresults.xml"
-  data-folder: "./"
-```
-
-### <a name="smtpserverprep">SMTP Server Prep</a>
-##### [Top of Tutorial](#batch)
-* Open a google chrome browser window & signup for SendGrid using a personal or fake email
-    * https://signup.sendgrid.com/
-    * **Note** After April 6, 2020, Single Sender Verification may be required, see:
-    *  https://sendgrid.com/docs/ui/sending-email/sender-verification#adding-a-sender
-* Confirm your email address 
-* Click Email API \> Integration Guide on the left sidebar
-    * Choose SMTP Relay
-    * My First API Key Name - CxSAST
-    * Click Create Key and add to the application-email.yml file
-* Scan the following GitHub project using source control scan in CxSAST under the following team
-    * URL = https://github.com/ethicalhack3r/DVWA.git  
-    * Team = CxServer\SP\Company
-    * Project Name = DVWA
-* After the scan completes, open the CxViewer & mark all SQL_Injection as Proposed Not Exploitable
-
-### <a name="batchtriggering">Triggering Scans with CxFlow</a>
-##### [Top of Tutorial](#batch)
-* After the .YML file and .PS1 file are completely filled out and saved
-* Run CxFlow in batch mode & the email PowerShell script by opening a Powershell prompt and typing the following
-```
-cd C:\CxFlow
-java -jar cx-flow-1.6.19.jar --spring.config.location="C:\CxFlow\application-email.yml" --project --cx-team="CxServer\SP\Company" --cx-project="DVWA" --app="DVWA"
-.\EmailPNEVulns.ps1 -results_xml .\xmlresults.xml -email <youremail>
-```
-* Open your email & verify that the Proposed Not Exploitable results have been emailed.
-* The email might be in your junk folder.
-
-### Bonus
-You can use Windows Task Scheduler to call the above commands/scripts & run this every evening.
-
-### <a name="emailpne">EmailPNEVulns.ps1</a>
-##### [Top of Tutorial](#batch)
-```powershell
-
-# Usage: EmailPNEVulns.ps1 -results_xml <path-to-xml-results> -email_to <comma-separated-email-addresses>
-param (
-    [Parameter(Mandatory = $true)][string]$results_xml,
-    [Parameter(Mandatory = $true)][string]$email_to
-)
-
-#=======================================
-# **************************************
-#
-# Modify SMTP Settings below before use
-#
-# **************************************
-#=======================================
-
-[string] $smtpServer = "smtp.sendgrid.net"
-[int] $smtpPort = 587
-[string] $smtpUser = "apikey"
-[string] $smtpPass = <###your send grid API key###>
-[string] $smtpFrom = "cxflow@cx.com"
-
-#=======================================
-
-[string[]] $recipients = $email_to -split ","
-
-#Parse XML file into an object
-try {
-    [xml]$results = get-content $results_xml
-}
-catch {
-    Write-Output "Error parsing " + $results_xml
-    Write-Output "Exception: $($_.Exception.Message)"
-}
-
-[string]$project_name = $results.CxXMLResults.ProjectName
-[string]$message = "<font size='4'>Checkmarx CxSAST found New Vulnerabilities in Project : <b>" + $project_name + "</b>"
-$message += "<br>Detailed results are available at : <a href='" + $results.CxXMLResults.DeepLink + "'>" + $results.CxXMLResults.DeepLink + "</a>"
-$message += "<br><b>New vulnerabilities found : " + $results.CxXMLResults.ScanStart + "</b></font><br>"
-Write-Output $message
-
-#Find all NEW vulnerabilities
-[Object []]$Vulns = $results.CxXMLResults.Query.Result | Where-Object {$_.state -eq "4"}
-
-$nv = "Found " + $Vulns.Count + " vulnerabilities"
-Write-Output $nv
-
-# NOP if no vulnerabilities match above filter
-if ($Vulns.Count -eq 0) {
-	exit
-}
-
-[int]$issue_count = 0 
-
-#For each vulnerability, update the message
-Foreach ($Vuln in $Vulns) {
-    $message += "<br>" + "<b>New [" + $Vuln.Severity + "] Severity [" + $Vuln.ParentNode.name + "] vulnerability</b>"
-
-    #For data flows with more than one node, provide filename, line number, and code snippet for source and sink 
-    #Otherwise, provide the filename, line number, and code snippet of the single node
-    [Object]$origin = $Vuln.Path.FirstChild
-    if ($Vuln.Path.ChildNodes.Count -gt 1) {
-        $originCode = $origin.Snippet.Line.Code -replace '\t', ' '
-        $destinationCode = $destination.Snippet.Line.Code -replace '\t', ' '
-        $message += "<br>Source: [" + $origin.FileName + " : " + $origin.Line + "]. Code: <i>" + $originCode + "</i>"
-        [Object]$destination = $Vuln.Path.LastChild
-        $message += "<br>Sink: [" + $destination.FileName + " : " + $destination.Line + "]. Code: <i>" + $destinationCode + "</i>"
-    }
-    elseif ($Vuln.Path.ChildNodes.Count -eq 1) {
-        $originCode = $origin.Snippet.Line.Code -replace '\t', '  '
-        $message += "<br>File [" + $origin.FileName + " : " + $origin.Line + "]. Code: <i>" + $originCode + "</i>"
-    }
-
-    #Deep link to the vulnerability information in the portal
-    $message += "<br>View result on CxSAST : <a href='" + $Vuln.DeepLink + "'>" + $Vuln.DeepLink + "</a><br>"
-
-    #Escape characters
-    #$message = $message.Replace("\", "\\").Replace("`"", "\`"")
-    Write-Debug $message
-
-    $issue_count++
-} 
-
-$message += "<br><b>Total New Vulnerabilities : " + $issue_count + "</b>"
-
-$subject = "Checkmarx found $issue_count NEW vulnerabilities in [$project_name]"
-
-Write-Output "Sending notifications to $recipients"
-
-# Notify email list
-try {
-    $secP = ConvertTo-SecureString $smtpPass -AsPlainText -Force
-	  $smtpCreds = New-Object System.Management.Automation.PSCredential $smtpUser,$secP
-	
-	  $smtpMessage = @{
-	 	  SmtpServer = $smtpServer
-		  Port = $smtpPort
-		  UseSsl = $true
-		  Credential  = $smtpCreds
-		  From = $smtpFrom
-		  To = $recipients
-		  Subject = $subject
-		  Body = $message
-    }
-
-    Send-MailMessage @smtpMessage -BodyAsHtml
-	
-    $message = "Found and notified [$email_to] about " + $issue_count + " NEW vulnerabilities."
-    Remove-Item -path .\xmlresults.xml
-    Write-Output $message
-}
-catch {
-    $exception = $_.Exception
-
-    Write-Output "Failed to send out notification emails."
-    Write-Output "Reason: $($exception.Message)"
-}
-
-```
-* [Back to Tutorials Table of Contents](#tableofcontents)
-##### [Top of Tutorial](#batch)
-
-Pre-requisites:
-
-Have a JIRA project ready with the Application and Category custom fields (see previous tutorials)
-
-Have a private GitHub repo (no webhook required)
-
-Be familiar with config-as-code overrides (see previous tutorials)
-
-Goal:
-
-The goal of this workshop is to set up a GitHub Action workflow to leverage the CxFlow GitHub Action in a private GitHub repository to launch a CxSAST scan on code pushes and pull requests on the master branch and create/update issues in JIRA.
-
-GitHub Actions:
-
-“GitHub Actions help you automate your software development workflows in the same place you store code and collaborate on pull requests and issues. You can write individual tasks, called actions, and combine them to create a custom workflow.”
-
-How does the CxFlow GitHub Action work ?
-
-The action is available on the GitHub marketplace. The source is available here:  
-
-GitHub actions rely on a .yml workflow definition file stored under /.github/workflows.
-
-The action runs CxFlow in a container based on the standard checkmarx/cx-flow available from Docker Hub and uses a basic application.yml file. There are different tags of the action available depending on your version of CxSAST.
-
-By default, the output of the action is a Sarif file for integration into GitHub’s CodeQL (See https://github.com/marketplace/actions/checkmarx-cxflow-action).
-
-It is possible to override the default application.yml file from the workflow yml file using the params: field and via the usual cx.config file in the repository.
-
-Step 1: Create a config-as-code override file in your GitHub repo
-
-Since the application.yml provided by the CxFlow GitHub Action doesn’t contain a complete jira section, we have to use a configuration override.
-
-Create a new file named cx.config at the root of your repository (main branch) containing the following (adapt the values with your specific environment details).
-
-{
-  "application": "DSVW",
-  "branches": ["develop", "main"],
-  "bugTracker": "JIRA",
-  "jira": {
-	"project": "DSVW",
-	"issue_type": "Bug",
-	"opened_status": ["Open","Reopen"],
-	"closed_status": ["Closed","Done"],
-	"open_transition": "Reopen Issue",
-	"close_transition": "Close Issue",
-	"close_transition_field": "resolution",
-	"close_transition_value": "Done",
-	"priorities": {
-	  "High": "High",
-	  "Medium": "Medium",
-	  "Low": "Low"
-	},
-	"fields": [
-	  {
-		"type": "result",
-		"name": "application",
-		"jira_field_name": "Application",
-		"jira_field_type": "label"
-	  },
-	  {
-		"type": "result",
-		"name": "category",
-		"jira_field_name": "Category",
-		"jira_field_type": "label"
-	  }
-	]
-  }
-}
-
-Step 2: Create a workflow
-
-In your GitHub repository, click on “Actions”, then “set up a workflow yourself”
-
-In the Marketplace panel, search for “cxflow”
-
-Click on “Checkmarx CxFlow Action”
-
-Select your version (only version v1.0-9.x supports CxSAST 9.x at the moment) and click the icon on the right to copy the action code to your clipboard.
-
-Then on the left panel, replace this section with it:
-
-Correct the indentation. Then enter your details or use GitHub Secrets (setup in your repository’s settings). You must provide more details (including the JIRA connection) via the params: field.
-
-params: --bug-tracker=jira --config=cx.config --repo-name=DSVW --namespace=jbruinaud --branch=main --jira.url=${{secrets.JIRA_URL}} --jira.username=${{secrets.JIRA_USER}} --jira.token=${{secrets.JIRA_TOKEN}
-
-Here is a complete main.yml working example with GitHub Secrets. Notice the top section with the name of the workflow and the triggers configuration and also the bottom parameters.
-
-## <a name="actions">GitHub Actions with JIRA Integration</a>
-### Pre-requisites
-* Have a JIRA project ready with the Application and Category custom fields (see previous tutorials)
-* Have a private GitHub repo (no webhook required)
-* Be familiar with config-as-code overrides
-
-### Goal
-The goal of this workshop is to set up a GitHub Action workflow to leverage the CxFlow GitHub Action in a private GitHub repository to launch a CxSAST scan on code pushes and pull requests on the master branch and create/update issues in JIRA.
-
-### GitHub Actions
-“GitHub Actions help you automate your software development workflows in the same place you store code and collaborate on pull requests and issues. You can write individual tasks, called actions, and combine them to create a custom workflow.”
-
-### How does the Checkmarx GitHub Action work?
-The action is available on the GitHub marketplace. The source is available [here](https://github.com/checkmarx-ts/checkmarx-cxflow-github-action).
-<br>GitHub actions rely on a .yml workflow definition file stored under /.github/workflows.<br>
-<br>The action runs CxFlow in a container based on the standard checkmarx/cx-flow available from Docker Hub and uses a basic application.yml file. There are different tags of the action available depending on your version of CxSAST.<br>
-<br>By default, the output of the action is a Sarif file for integration into [GitHub’s CodeQL](https://github.com/marketplace/actions/checkmarx-cxflow-action).<br>
-<br>It is possible to override the default application.yml file from the workflow yml file using the params: field and via the usual cx.config file in the repository.<br>
-
-### Step 1: Create a config-as-code override file in your GitHub repo
-Since the application.yml provided by the CxFlow GitHub Action doesn’t contain a complete jira section, we have to use a configuration override.
-<br>Create a new file named cx.config at the root of your repository (main branch) containing the following (adapt the values with your specific environment details).
-```yaml
-{
-  "application": "DSVW",
-  "branches": ["develop", "main"],
-  "bugTracker": "JIRA",
-  "jira": {
-    "project": "DSVW",
-    "issue_type": "Bug",
-    "opened_status": ["Open","Reopen"],
-    "closed_status": ["Closed","Done"],
-    "open_transition": "Reopen Issue",
-    "close_transition": "Close Issue",
-    "close_transition_field": "resolution",
-    "close_transition_value": "Done",
-    "priorities": {
-      "High": "High",
-      "Medium": "Medium",
-      "Low": "Low"
-    },
-    "fields": [
-      {
-      "type": "result",
-      "name": "application",
-      "jira_field_name": "Application",
-      "jira_field_type": "label"
-      },
-      {
-      "type": "result",
-      "name": "category",
-      "jira_field_name": "Category",
-      "jira_field_type": "label"
-      }
-    ]
-  }
-}
-```
-
-### Step 2: Create a workflow
-<br>In your GitHub repository, click on “Actions”, then “set up a workflow yourself”
-[[/Images/gh1.png|Getting Started]]
-<br>In the Marketplace panel, search for “cxflow”
-[[/Images/gh2.png|Marketplace]]
-<br>Click on “Checkmarx CxFlow Action”
-[[/Images/gh3.png|Action]]
-<br>Select your version (only version v1.0-9.x supports CxSAST 9.x at the moment) and click the icon on the right to copy the action code to your clipboard.
-<br>Then on the left panel, replace this section with it:
-[[/Images/gh4.png|Action]]
-<br>Correct the indentation. Then enter your details or use GitHub Secrets (setup in your repository’s settings). You must provide more details (including the JIRA connection) via the params: field.
-```
-params: --bug-tracker=jira --config=cx.config --repo-name=DSVW --namespace=jbruinaud --branch=main --jira.url=${{secrets.JIRA_URL}} --jira.username=${{secrets.JIRA_USER}} --jira.token=${{secrets.JIRA_TOKEN}
-```
-<br>Here is a complete main.yml working example with GitHub Secrets. Notice the top section with the name of the workflow and the triggers configuration and also the bottom parameters.
-```yaml
-# This is a basic workflow to help you get started with Actions
-name: CxFlow
-
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the main branch
-
-on:
-  push:
-    branches: [ master, main ]
-  pull_request:
-    branches: [ master, main ]
-
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
-jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v2
-
-      # Cxflow Action
-      - name: Checkmarx CxFlow Action
-        # You may pin to the exact commit or the version.
-        uses: checkmarx-ts/checkmarx-cxflow-github-action@v1.0-9.x
-        with:
-          # Provide Checkmarx URL
-          checkmarx_url: ${{secrets.CHECKMARX_URL}}
-          # Provide team
-          team: /CxServer/SP/EMEA/UK
-          # Provide Checkmarx Username
-          checkmarx_username: ${{secrets.CHECKMARX_USERNAME}}
-          # Provide Checkmarx Password
-          checkmarx_password: ${{secrets.CHECKMARX_PASSWORD}}
-          # Provide Checkmarx Client Secret
-          checkmarx_client_secret: ${{secrets.CHECKMARX_CLIENT_SECRET}}
-          # Select a Checkmarx Project
-          project: DSVW-GitHub-action
-          # Select an Application Name used by downstream bug tracker systems
-          app: DSVW
-          # Select a Checkmarx Preset
-          #preset: # optional, default is Checkmarx Default
-          # Break build based on Checkmarx findings?
-          #break_build: # optional
-          # Incremental Scans?
-          incremental: true
-          # GitHub API Token (note: you don't have to create secrets.GITHUB_TOKEN, it is created automatically and will not appear in your repo's custom secrets)
-          github_token: ${{secrets.GITHUB_TOKEN}}
-          # extra parameters
-          params: --bug-tracker=jira --config=cx.config --repo-name=DSVW --namespace=jbruinaud --branch=main --jira.url=${{secrets.JIRA_URL}} --jira.username=${{secrets.JIRA_USER}} --jira.token=${{secrets.JIRA_TOKEN}}
-```
-<br>Click “Start commit” then “Commit new file” to complete the process. This will trigger the workflow automatically since we are committing a new file to the main branch.<br>
-
-[[/Images/gh5.png|Commit]]
-### Step 3: Monitor the workflow execution
-<br>Click on “Actions”. You will see your workflow execution details, in yellow (in execution), green (succeeded) or red (failed). Click on it.<br>
-[[/Images/gh6.png|Monitor]]
-<br> Then click on “build”<br>
-[[/Images/gh7.png|Build]]
-<br> You now can see the execution logs.<br>
-[[/Images/gh8.png|Execution]]
-### Extra configuration:
-<br>Additional parameters (passed via the params: field) can be found in the [Configuration Definitions section](https://github.com/checkmarx-ltd/cx-flow/wiki#configuration-details).<br>
-
-<br>For example, only process Urgent and Confirmed results by adding this parameter:<br> 
-```
---cx-flow.filter-state=Confirmed,Urgent
-```
-
-### Create a workflow without using config-as-code
-<br>Configure Jira Parameter in workflow yml file instead of cx.config.     
-<br>Here is a complete main.yml working example with GitHub Secrets. Notice the top section with the name of the workflow and the triggers configuration and also the bottom parameters.
-```yaml
-# This workflow is to automate Checkmarx SAST scans.  It runs on a push to the main branch.
-#
-# The following GitHub Secrets must be first defined:
-#   - CHECKMARX_URL
-#   - CHECKMARX_USER
-#   - CHECKMARX_PASSWORD
-#   - CHECKMARX_CLIENT_SECRET
-#
-# The following variables must be inserted below:
-#   - <ProjectName>
-#
-# Update the 'team' field to reflect the team name used in Checkmarx.
-#
-# For full documentation, including a list of all inputs, please refer to the README https://github.com/checkmarx-ts/checkmarx-cxflow-github-action
-
-name: Checkmarx SAST Scan
-on:
-  push:
-    branches:
-      - main
-      - master
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-      - name: Checkmarx CxFlow Action
-        uses: checkmarx-ts/checkmarx-cxflow-github-action@v1.4 #Github Action version
-        with:
-          project: ${{ secrets.CHECKMARX_PROJECT }} # <-- Insert Checkmarx SAST Project Name
-          team: ${{ secrets.CHECKMARX_TEAMS }}
-          checkmarx_url: ${{ secrets.CHECKMARX_URL }} # To be stored in GitHub Secrets.
-          checkmarx_username: ${{ secrets.CHECKMARX_USER }} # To be stored in GitHub Secrets.
-          checkmarx_password: ${{ secrets.CHECKMARX_PASSWORD }} # To be stored in GitHub Secrets.
-          checkmarx_client_secret: ${{ secrets.CHECKMARX_CLIENT_SECRET }} # To be stored in GitHub Secrets.
-          break_build: false
-          scanners: sast
-          bug_tracker: JIRA
-          jira_url: ${{ secrets.JIRA_URL }}
-          jira_username: ${{ secrets.JIRA_USERNAME }}
-          jira_token: ${{ secrets.JIRA_TOKEN }}
-          jira_project: ${{ secrets.JIRA_PROJECT }}
-          jira_issue_type: 'Application Security Bug'
-          jira_open_transition: 'In Progress'
-          jira_close_transition: 'Done'
-          jira_open_status: 'Backlog,Selected for Development,In Progress'
-          jira_closed_status: 'Done'
-          params: --namespace=${{ github.repository_owner }} --repo-name=${{ github.event.repository.name }} --branch=${{ github.ref }} --cx-flow.filterSeverity --cx-flow.filterCategory --jira.priorities.High=High --jira.priorities.Medium=Medium --jira.priorities.Low=Low --jira.priorities.Informational=Lowest
-```
-
-## <a name="IASTintegrations">CxFlow IAST Integration Tutorial</a>
-[Back to Table of Contents](#tableofcontents)
-### <a name="IASTprerequisites">Prerequisites</a>
-<br>The following must be set up:<br>
-
-* CxIAST Management Server (refer to CxIAST Setup Guide and Installing the CxIAST Management Server)
-* The application under test (AUT) (refer to Configuring the AUT Environment)  
-* Jenkins server (refer to Installing Jenkins) 
-* Bug Tracker (refer to Bug Tracker)
-
-### <a name="IASTgeneralprocedures">General Procedure</a>
-
-<br> Create a pipeline in Jenkins that will perform the following:<br>
-1. Start CxFlow.
-2. Create a scan tag so that CxFLow can identify the scan.
-3. Start the AUT with a CxIAST agent.
-4. Start an E2E test suite on the AUT.
-5. Stop the CxIAST scan and open tickets
-
-### <a name="IASTJenkinsPipeline">Sample Jenkins Pipeline</a>
-Following is a description of a sample Jenkins declarative pipeline written in Groovy.
-#### Stage 1. Start CxFlow
-```
-        // 1. Get CxFlow - download CxFlow .jar and save it in a "cx-flow" folder
-        stage('Build CxFlow Jar'){
-            steps {
-                script{
-                    dir("cx-flow"){
-                        sh "curl https://github.com/checkmarx-ltd/cx-flow/releases/download/${CX_FLOW_VERSION}/cx-flow-${CX_FLOW_VERSION}.jar --output cx-flow.jar"
-                    }
-                }
-            }
-        }
-
-        // CxFlow can be used in server mode, or in CLI mode.
-        // If used in CLI mode - skip this step.
-        // If used in server mode, run it (needs to happen before running the AUT):
-        stage('Run CxFlow in server mode'){
-            steps{
-                script{
-                    dir('cx-flow'){
-                        sh """
-                            JENKINS_NODE_COOKIE=dontKillMe nohup java -jar cx-flow*.jar --spring.config.location=/var/jenkins/CxFlow/application.yml --web&>/tmp/start_app.log &
-                        """
-                        sleep 30
-                    }
-                }
-            }
-        }
-```
-#### Stage 2. Create a Scan ID Tag
-```
-        // 2. Create a scan tag so that CxFlow can identify the scan.
-        // CxIAST scan is started with the generated scan tag so CxFlow can stop it after tests are finished.
-
-        stage('Generate Scan Tag'){
-            steps{
-                script{
-                    def tag = ""
-
-                    // CxFlow can be used in server mode, or in CLI mode
-
-                    // If CxFlow is in server mode, get a generated scan tag from CxFlow:
-                    def response = sh(script: "curl --header \"Content-Type:application/json\" \
-                                                    --header \"X-Atlassian-Token:xxxx\" \
-                                                    --request POST \
-                                                     --data '{\"success\":\"true\",\"message\":\"ok\"}' \
-                                                     http://CXFLOW-URL/iast/generate-tag",returnStdout: true)
-                    def jsonSlurper = new JsonSlurper(type: JsonParserType.INDEX_OVERLAY)
-                    def object = jsonSlurper.parseText(response)
-                    tag = object.message
-
-                    // If CxFlow is in CLI mode, generate a scan tag (make sure it's unique)
-                    def now = new Date()
-                    tag =  now.format("yyMMddHHmmSS", TimeZone.getTimeZone('UTC'))
-
-                    // Used in following steps
-                    APP_TAG = tag
-                }
-            }
-        }
-```
-#### Stage 3. Start the Application Under Test (AUT)
-```
-        // 3. Start the AUT with a CxIAST agent.
-        // This example downloads a Java agent from CxIAST manager, extracts it, and runs WebGoat8 with an agent attached
-
-        stage('Run The App'){
-            steps {
-                script {
-                    sh "curl http://CXIAST-URL/iast/compilation/download/JAVA --output javaagent.zip"
-                    sh "unzip javaagent.zip -d javaagent"
-                    sh "JENKINS_NODE_COOKIE=dontKillMe nohup java -javaagent:javaagent/cx-launcher.jar -Dcx.appName=WebGoat -DcxScanTag=${APP_TAG} -jar /var/jenkins/webgoat-server-8.0.0.M21.jar --server.address=0.0.0.0 &>/tmp/run_webgoat.log &"
-                }
-            }
-        }
-```
-#### Stage 4. Start E2E test suite on the AUT
-```
-        // 4. Start an E2E test suite on the AUT.
-        // This example uses jmeter to run tests against WebGoat8
-
-        stage('Run Jmeter'){
-            steps{
-                script{
-                    sh "/var/jenkins/apache-jmeter-5.4.1/bin/jmeter.sh -n -t WebGoat8.jmx"
-                }
-            }
-        }
-```
-#### Stage 5. Stop the CxIAST scan and open tickets
-```
-        // 5. Stop the CxIAST scan and open tickets.
-        // CxFlow can be used in server mode, or in CLI mode
-
-        stage('Stop Scan - Server mode'){
-            steps{
-                script{
-
-                    // If bug tracker is Jira
-                    sh "curl --header \"Content-Type:application/json\" \
-                            --header \"X-Atlassian-Token:xxxx\" \
-                            --request POST \
-                             --data '{\"success\":\"true\",\"message\":\"ok\"}' \
-                             http://CXFLOW-URL/iast/stop-scan-and-create-jira-issue/${appTag}"
-                    }
-
-                    // ------------- OR ------------
-
-                    // If bug tracker is GitHub
-                    sh "curl --header \"Content-Type:application/json\" \
-                            --header \"X-Atlassian-Token:xxxx\" \
-                            --request POST \
-                            --data '{\"success\":\"true\",\"message\":\"ok\", \"assignee\":\"talilabok\", \"repoName\":\"cxflow-github\", \"namespace\":\"CxIAST\"}' \
-                             http://CXFLOW-URL/iast/stop-scan-and-create-github-issue/${appTag}"
-                }
-            }
-
-        // ---------OR-----------
-
-        stage("Stop Scan - Cli Mode"){
-            steps{
-                script{
-
-                    // If bug tracker is Jira
-                    dir("cx-flow"){
-                       echo "tag is ${APP_TAG}"
-                       sh """
-                       java -jar cx-flow*.jar --spring.config.location=/var/jenkins/CxFlow/application.yml --iast --scan-tag=\"${appTag}\" --bug-tracker=\"jira\"
-                       """
-                    }
-
-                    // ------------- OR ------------
-
-                    // If bug tracker is GitHub
-                    dir("cx-flow"){
-                        sh """
-                        java -jar cx-flow*.jar --spring.config.location=/var/jenkins/CxFlow/application.yml --iast --scan-tag=\"${appTag}\" --bug-tracker=\"githubissue\" --github.token=\"${githubToken}\" --repo-name=\"cxflow-github\" --namespace=\"CxIAST\" --assignee=\"CxIastCi\"
-                        """
-                    }
-
-                }
-            }
-        }
-    }
-}
-```
-### <a name="IASTYaml">Yaml - application.yml file</a>
-```
-server:
-  port: CXFLOW-PORT # used when CxFlow is in server mode
+  port: ${PORT:8080}
 
 logging:
-  pattern:
-    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{15}){cyan}  [%clr(%X{cx}){blue}] %clr(:){faint} %replace(%m){'([\\|])','\\$1'}%n%wEx"
-    file: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{15}){cyan}  [%clr(%X{cx}){blue}] %clr(:){faint} %replace(%m){'([\\|])','\\$1'}%n%wEx"
-  file:
-    name: cx-flow.log
-
+  file: flow.log
 
 cx-flow:
-  # Agreed upon shared API token
-  token: xxxx
-  bug-tracker: JIRA
+  contact: admin@cx.com
+  bug-tracker: Json
   bug-tracker-impl:
     - CxXml
+    - Csv
     - Json
-    - JIRA
     - GitLab
     - GitHub
-    - Csv
     - Azure
     - Rally
-    - ServiceNow
-    - Sarif
-    -SonarQube
   branches:
     - develop
-    - master
-    - security
+    - main
+    - release`-\w+ # regular expressions supported. If branch-script is provided, this is ignored. branch-script: D:\\tmp\Branch.groovy #default empty/not used
   filter-severity:
     - High
   filter-category:
+    - Stored_XSS
+    - SQL_Injection
   filter-cwe:
+    - 89
+    - 79
   filter-status:
+     - New
+     - Reoccured
+  filter-state:
+     - Confirmed
+     - Urgent
   mitre-url: https://cwe.mitre.org/data/definitions/%s.html
-
-sonarqube:
-  file-path: C:\Checkmarx\SonarQube\cxSonarQube.json
+  wiki-url: https://checkmarx.atlassian.net/wiki/spaces/AS/pages/79462432/Remediation+Guidance
+  codebash-url: https://cxa.codebashing.com/courses/
+  track-application-only: false
+  web-hook-queue: 20
+  scan-result-queue: 8
+  break-build: false
+  scan-resubmit: false
+  preserve-project-name: false
+  http-connection-timeout: xxx # milliseconds - default 30000
+  http-read-timeout: xxx # milliseconds - default 120000
+  mail:
+     host: smtp.gmail.com
+     port: 587
+     username: xxx
+     password: xxx
+     enabled: true
+     notification: true # default is false
+     cc: myemail@mycompany.com # comma-separated list of e-mails
+  zip-exclude: \.git/.*, .*\.png
 
 checkmarx:
-  username: xxxxx
-  password: xxxxx
-  client-secret: xxxxx
-  base-url: http://cx.local
-  multi-tenant: true
-  configuration: Default Configuration
-  scan-preset: Checkmarx Default
-  team: \CxServer\SP\Checkmarx
-  url: ${checkmarx.base-url}/cxrestapi
-#WSDL Config
-  portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
-
-jira:
-  url: https://cx-iast-ci.atlassian.net
-  username: xxxxx
-  token: xxxxx
-  project: CIC
-  issue-type: Bug
-  priorities:
-    X: Y # Map Checkmarx severity : to JIRA Priority
-  open-transition: Reopen Issue
-  close-transition: Close Issue
-
-iast:
-  url: http://CXIAST-HOSTNAME
-  manager-port: CXIAST-PORT
-  username: xxxxx
-  password: xxxxx
-  update-token-seconds: 150  # By default token live only 5 minutes
-  filter-severity:
-    - HIGH
-    - MEDIUM
-    - LOW
-  #    - INFO
-  thresholds-severity:
-    HIGH: -1
-    MEDIUM: -1
-    LOW: -1
-    INFO: -1
-
-cxgo:
+  version: 9.0 # Not required for CxSAST version 8.x
+  username: xxx
+  password: xxx
   client-secret: xxx
-  base-url: https://cxgo-url
-  portal-url: https://cxgo-url
-  # CxOD Business unit that will contain the project/application/scan
-  team: \Demo\CxFlow
-  url: ${cxgo.base-url}
+  base-url: https://cx.aws.checkmarx.com
   multi-tenant: true
+  scan-preset: Checkmarx Default
   configuration: Default Configuration
-  scan-preset: 1,2,3,4,5,9
-
-cx-integrations:
-  url: https://cx.local
-  read-multi-tenant-configuration: false
-
-rally:
-  token: xxxx
-  rally-project-id: xxxx
-  rally-workspace-id: xxxx
-  url: https://rallydev.com
-  api-url: https://xxxxx.rallydev.com/slm/webservice/v2.0
-
-servicenow:
-  token: 123
-  servicenow-project-id: xxxx
-  servicenow-workspace-id: xxxx
-  url: https://servicenow.com
-  apiUrl: https://xxxxx.service-now.com/api/now/table
-  username: xxxx
-  password: xxxx
+  team: /CxServer/SP/Machina # \CxServer\SP\Machina for CxSAST 8.x
+  scan-timeout: 120 # Webhook and --scan command line only, number of minutes
+  jira-project-field: jira-project
+  jira-issuetype-field: jira-issuetype
+  jira-custom-field: jira-fields
+  jira-assignee-field: jira-assignee
+  preserve-xml: true
+  url: ${checkmarx.base-url}/cxrestapi
+  # WSDL Config
+  portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
+  sdk-url: ${checkmarx.base-url}/cxwebinterface/SDK/CxSDKWebService.asmx
+  portal-wsdl: ${checkmarx.base-url}/Portal/CxWebService.asmx?wsdl
+  sdk-wsdl: ${checkmarx.base-url}/SDK/CxSDKWebService.asmx?wsdl
+  project-script: D:\\tmp\CxProject.groovy # default empty/not used
+  team-script: D:\\tmp\CxTeam.groovy # default empty/not used
+  custom-state-map:
+    "5": "SUSPICIOUS"
+  post-action-postback-id: 123456
+  settings-override: true #default false if not provide
+  cx-branch: false
+  scan-queuing: true
+  scan-queuing-timeout: 720 # Webhook and --scan command line only, number of minutes
 
 github:
-  webhook-token: xxxx
-  token: xxxxx
+  webhook-token: XXXXX
+  token: XXXXX
   url: https://github.com
   api-url: https://api.github.com/repos/
   false-positive-label: false-positive
   block-merge: true
+  cx-summary-header: Checkmarx Scan Summary
+  cx-summary: true # default false if not provided
+  flow-summary-header: Violation Summary
+  flow-summary: true # default true if not provided
+  detailed-header: Details
+  detailed: true # default true if not provided
 
 gitlab:
-  webhook-token: xxxx
-  token: xxxx
+  webhook-token: XXXXX
+  token: XXXXX
   url: https://gitlab.com
   api-url: https://gitlab.com/api/v4/
   false-positive-label: false-positive
   block-merge: true
-
+ 
+bitbucket:
+  webhook-token: XXXXX
+  token: XXXXX
+  url: https://api.bitbucket.org
+  api-path: /2.0
+  false-positive-label: false-positive
+ 
 azure:
   webhook-token: xxxx
   token: xxxx
@@ -1685,128 +162,695 @@ azure:
   issue-type: issue
   api-version: 5.0
   false-positive-label: false-positive
+ 
+rally:
+  token: xxxx
+  rally-project-id: xxxx
+  rally-workspace-id: xxxx
+  url: https://rallydev.com
+  api-url: https://rally1.rallydev.com/slm/webservice/v2.0
+
+jira:
+  url: https://xxxx.atlassian.net
+  username: XXXXX
+  token: XXXXX
+  project: <JIRA PROJECT KEY>
+  issue-type: <JIRA ISSUE TYPE>
+  label-prefix: <CUSTOM PREFIX NAME >
+  priorities:
+     Critical: Highest
+     High: High
+     Medium: Medium
+     Low: Low
+     Informational: Lowest
+  open-transition: In Review
+  close-transition: Done
+  open-status:
+     - To Do
+     - In Progress
+     - In Review
+  closed-status:
+     - Done
+  fields:
+     - type: result
+       name: application
+       jira-field-name: Application
+       jira-field-type: label
+     - type: result
+       name: cve
+       jira-field-name: CVEs
+       jira-field-type: label
+     - type: result
+       name: cwe
+       jira-field-name: CWEs
+       jira-field-type: label
+     - type: result
+       name: category
+       jira-field-name: Category
+       jira-field-type: label
+     - type: result
+       name: loc
+       jira-field-name: LOC
+       jira-field-type: label
+       jira-default-value: XXXXX
 
 json:
-  file-name-format: "[TEAM]-[PROJECT]-[TIME].json"
-  data-folder: "/tmp/cxflow"
-
+  file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].json"
+  data-folder: "C:\\tmp"
+ 
 cx-xml:
-  file-name-format: "[TEAM]-[PROJECT]-[TIME].xml"
-  data-folder: "/tmp/cxflow"
+  file-name-format: "[NAMESPACE]-[REPO]-[BRANCH]-[TIME].xml"
+  data-folder: "C:\\tmp"
 
 csv:
   file-name-format: "[TEAM]-[PROJECT]-[TIME].csv"
-  data-folder: "/tmp/cxflow"
+  data-folder: "C:\\tmp"
   include-header: true
   fields:
-    - header: Application
-      name: application
-      default-value: unknown
-    - header: severity
-      name: severity
-    - header: Vulnerability ID
-      name: summary
-      prefix: "[APP]:"
-    - header: file
-      name: filename
-    - header: Vulnerability ID
-      name: summary
-    - header: Vulnerability Name
-      name: category
-    - header: Category ID
-      name: cwe
-    - header: Description
-      name: description
-    - header: Severity
-      name: severity
-    - header: recommendation
-      name: recommendation
-    - header: Similarity ID
-      name: similarity-id
+     - header: Customer field (Application)
+       name: application
+       default-value: unknown
+     - header: Primary URL
+       name: static
+       default-value: ${tmp.url}
+     - header: severity
+       name: severity
+     - header: Vulnerability ID
+       name: summary
+       prefix: "[APP]:"
+     - header: file
+       name: filename
+     - header: Vulnerability ID
+       name: summary
+     - header: Vulnerability Name
+       name: category
+     - header: Category ID
+       name: cwe
+     - header: Description
+       name: summary
+       prefix: "*"
+       postfix: "*"
+     - header: Severity
+       name: severity
+     - header: recommendation
+       name: recommendation
 ```
 
-## <a name="SonarQubeIntegrations">CxFlow SonarQube Integration</a>
-[Back to Table of Contents](#tableofcontents)
-### <a name="SonarQubePrerequisites">Prerequisites</a>
-<br>The following must be set up:<br>
+## <a name="configuration">Configuration Definitions</a>
+Refer to the sample configuration above for the entire YAML structure.
 
-* SonarQube Server (refer to SonarQube Setup Guide on [here](https://docs.sonarqube.org/latest/setup/install-server))
+### `server` section
 
-* SonarQube Scanner (refer to SonarQube Scanner Installation on [here](https://docs.sonarqube.org/latest/setup/get-started-2-minutes))
-
-* Generate the Sonar Qube Issue Report by configuring bug tracker as SonarQube.
-
-### <a name="SonarQubeGeneralprocedures">General Procedure</a>
-<br>Configure cx-flow to generate SonarQube Report for SAST or SCA:<br>
-
-```
-  cx-flow:
-    bug-tracker: SonarQube
-    bug-tracker-impl:
-      -SonarQube
+```yaml
+server:
+  port: ${PORT:8080}
 ```
 
+| Config                    | Default               | Required | WebHook | Command Line | Notes                                                                    |
+|---------------------------|-----------------------|----------|---------|--------------|--------------------------------------------------------------------------|
+| `port`                    | 8080                  | No       | Yes     | No           | The default value is 8080 unless an environment variable port is defined |
+
+### `cx-flow` section
+
+```yaml
+cx-flow:
+  contact: admin@cx.com
+  bug-tracker: Json
+  bug-tracker-impl:
+    - CxXml
+    - Csv
+    - Json
+    - GitLab
+    - GitHub
+    - Azure
+    - Rally
+  branches:
+    - develop
+    - main
+    - release`-\w+ # regular expressions supported. If branch-script is provided, this is ignored. branch-script: D:\\tmp\Branch.groovy #default empty/not used
+  filter-severity:
+    - High
+  filter-category:
+    - Stored_XSS
+    - SQL_Injection
+  filter-cwe:
+    - 89
+    - 79
+  filter-status:
+     - New
+     - Reoccured
+  filter-state:
+     - Confirmed
+     - Urgent
+  mitre-url: https://cwe.mitre.org/data/definitions/%s.html
+  wiki-url: https://checkmarx.atlassian.net/wiki/spaces/AS/pages/79462432/Remediation+Guidance
+  codebash-url: https://cxa.codebashing.com/courses/
+  track-application-only: false
+  web-hook-queue: 20
+  scan-result-queue: 8
+  break-build: false
+  scan-resubmit: false
+  preserve-project-name: false
+  http-connection-timeout: xxx # milliseconds - default 30000
+  http-read-timeout: xxx # milliseconds - default 120000
+  mail:
+     host: smtp.gmail.com
+     port: 587
+     username: xxx
+     password: xxx
+     enabled: true
+     notification: true # default is false
+     cc: myemail@mycompany.com # comma-separated list of e-mails
+  zip-exclude: \.git/.*, .*\.png
 ```
-  sonarqube:
-    file-path: C:\Checkmarx\SonarQube\cxSonarQube.json
+
+| Config                    | Default               | Required | WebHook | Command Line | Notes                                                                    |
+|---------------------------|-----------------------|----------|---------|--------------|--------------------------------------------------------------------------|
+| `contact`                 |                       | No       |         |              | Contact email for the CxFlow administrator                               |
+| `bug-tracker`             |                       | Yes      | Yes     | Yes          | Must be one of the following: <br />- None<br />- Jira<br />- Email<br />- Any value specified in the bug-tracker-impl custom bean implementations list (a white list of bug tracker implementations)<br /><br /> **Note**:  JIRA/EMAIL/NONE are built in and not required in the bug-tracker-impl list |
+| `bug-tracker-impl`        |                       | No (Only if using one of the applicable bug tracker implementations) | Yes | Yes | List of available bug trackers (feedback channels). Currently support for: <br />- Csv<br />- Json<br />- CxXML<br />- GitLab<br />- GitHub<br />- Azure<br />- Rally |
+| `branches`                |                       | No       | Yes     | No           | List of protected branches that drive scanning within the WebHook flow. If a pull or push event is initiated to one of the protected branches listed here, the scan is initiated. For example:<br />- develop<br />- main<br />- security<br />- release-\w+<br /><br />If no value is provided, all branches are applicable.<br /><br />Regular expressions are supported. (i.e. release-\w+ will match any branches starting with "release-") |
+| `branch-script`           |                       | No       | Yes     | No           | A **groovy** script that can be used to decide, if a branch is applicable for scanning. This applies to any client custom lookups and other integrations.  The script is passed as a **"request"** object of the type **com.checkmarx.flow.dto.ScanRequest** and must return **boolean** (true/false). If this script is provided, it is used for all decisions associated with determining applicability for a branch event to be scanned. **A sample script is attached to this page. |
+| `filter-severity`         |                       | No       | Yes     | Yes          | The severity can be filtered during feedback (**High**, **Medium**, **Low**, **Informational**).  If no value is provided, all severity levels are applicable. |
+| `filter-category`         |                       | No       | Yes     | Yes          | The list of vulnerability types to be included with the results (**Stored_XSS**, **SQL_Injection**) as defined within Checkmarx.  If no value is provided, all categories are applicable. |
+| `filter-cwe`              |                       | No       | Yes     | Yes          | The list of CWEs to be included with the results (**79**, **89**).  If no value is provided, all categories are applicable. |
+| `filter-state`            |                       | No       | Yes     | Yes          | The available options are **To Verify**, **Confirmed**, **Urgent** and **Proposed Not Exploitable**.  This only allows for filtering the results that have been confirmed/validated within Checkmarx. |
+| `mitre-url`               |                       | No       | Yes     | Yes          | Provides a link in the issue body for **Jira**, **GitLab Issues** and **GitHub Issues** to help guide developers.  The link is not provided, if left empty or omitted. |
+| `wiki-url`                |                       | No       | Yes     | Yes          | Provides a link in the issue body for **Jira**, **GitLab Issues** and **GitHub Issues** associated with internal program references (program/assessment methodology, remediation guidance, etc).  The link is not provided, if left empty or omitted. |
+| `codebash-url`            |                       | No       | Yes     | Yes          | Provides a link in the issue body for **Jira**, **GitLab Issues** and **GitHub Issues**  associated with training. The link is titled **'Training'** and is not provided, if left empty or omitted. |
+| `track-application-only`  | false                 | No*      | Yes     | Yes          |                                                                          |
+| `web-hook-queue`          | 100                   | No*      | Yes     | No           | The maximum number of active scans initiated via WebHook at a given time. Requests remain queued until a slot is free. |
+| `scan-result-queue`       | 4                     | No*      | Yes     | Yes          | The maximum number of scan results being processed at the same time. Requests remain queued until a slot is free. <br />As XML files can become large, it is important to limit the number that can be processed at the same time. |
+| `break-build`             | false                 | No*      | No      | Yes          | A non-zero return code (10) is provide when any of the filtering criteria is met within scan results. |
+| `http-connection-timeout` | 30000                 | No*      | Yes     | Yes          | Http client connection timeout setting.  Not applied for the Jira client. |
+| `http-read-timeout`       | 120000                | No*      | Yes     | Yes          | Http client read timeout setting.  Not applied for the Jira client. |
+| `mail`                    | enabled:false         | No*      | Yes     | Yes          | SMTP configuration - host, port, username, password, enabled (false by default).  When enabled, email is a valid feedback channel, and an html template is used to provide result details. During WebHook execution, the email is sent to the list of committers in the push event.
+| `zip-exclude`             |                       | No       | No      | Yes          | Comma-separated list of regexes. Instructs CxFlow to exclude specific files when it creates a zip archive. See the details [here](Excluding-Files-from-Zip-Archive.md).|
+| `auto-profile`            | false                 | No       | Yes     | No           | During WebHook execution, language stats and files are gathered to help determine an appropriate preset to use.  By default, the profiling initially occurs only when a project is new/created for the first time.  Refer to [CxFlow Automated Code](https://checkmarx.atlassian.net/wiki/spaces/PTS/pages/1345586126/CxFlow+Automated+Code+Profiling) Profiling for details.
+| `always-profile`          | false                 | No       | Yes     | No           | This enforces the auto-profile execution for each scan request regardless of whether the project is new or not. |
+| `profiling-depth`         | 1                     | No       | Yes     | No           | The folder depth that is inspected for file names during the profiling process, which means looking for specific file references, i.e. web.xml/Web.config |
+| `profile-config`          | CxProfile.json        | No       | Yes     | No           | The file that contains the profile configuration mapping. |
+| `scan-resubmit`           | false                 | No       | Yes     | No           | When **True**: If a scan is active for the same project, CxFlow cancels the active scan and submits a new scan. When **False**: If a scan is active for the same project, CxFlow does not submit a new scan. |
+| `preserve-project-name`   | false                 | No       | Yes     | Yes          | When **False**: The project name will be the repository name after normalization (i.e. Front-End-dev). Legal characters are: `a-z`, `A-Z`, `0-9`, `-`, `_`, `.`. All other characters will be replaced in the normalization process with "-". <br/> When **True**: The project name will be the exact project name inputted without normalization (i.e. Front End-dev). <br/> **For attention:** <br/> 1. Not all scanners allow project names with invalid characters.<br/> 2. The preserve-project-name parameter is also effective for project name coming from config-as-code. |
+
+No* = Default is applied
+
+#### <a name="filtering">E-Mail notifications</a>
+
+```yaml
+cx-flow:
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: xxx
+    password: xxx
+    enabled: true
+    notification: true # default is false
+    cc: myemail@mycompany.com # comma-separated list of e-mails
 ```
 
-<br> Upload the CxFlow Sonar Qube Report generated for SAST or SCA scan:<br>
-1. Set Sonar Scanner in Windows PATH Varaible.
-2. Edit {SONAR_SCANNER_HOME}\conf\sonar-scanner.properties for below properties:
-```
-    sonar.externalIssuesReportPaths={PATH_TO_CX_FLOW_SONAR_REPORT}
-```
+#### <a name="filtering">Filtering</a>
+Filtering, as specified above, is available on the following criteria:
 
-3. Run the below command from the folder where sonar-project.properties is located:
-```
-   sonar-scanner -X
-```
-
-### <a name="SonarQubeSeverityMapping">Severity Mapping</a>
-<br>Issue Severity Mapping for SAST and SCA:<br>
-
-| SAST / SCA Seveirty | SonarQube Severity | 
-|---------------------|--------------------|
-| `High`              | `CRITICAL`         |  
-| `Medium`            | `MAJOR`            | 
-| `Low`               | `MINOR`            |
-| `Information`       | `INFO`             |
-
-## <a name="branchedProject">CxSAST Branching Project</a>
-CxFlow supports creating branched project in CxSAST server from a project created from default branch of a repository, without incrementing the count of utilized licensed project in CxSAST. 
-
-### <a name="stepsForBranchProject">Steps to create branched project</a>
-* Set cx-branch option under checkmarx section in the application yml file to true.
-```
-  checkmarx:
-    ...
-    cx-branch:true  
+```yaml
+cx-flow:
+  filter-severity: Medium
+  filter-category: Stored_XSS
+  filter-cwe: 79
+  filter-state: Confirmed
 ```
 
-* Create a PULL/PUSH event from a repository's default branch.
-[[Images/bp_db1.png|GitHubProject]]
+* **Severity** → Severity from Checkmarx
+* **Category** → Vulnerability name within Checkmarx
+* **CWE** → CWE value from Checkmarx
+* **State** → Urgent | Confirmed
 
-* This will create a licensed project in CxSAST with name `JavaVulnerabilityLabE-master` and the count of licensed project increases by 1.
-[[Images/CxSAST_default_project.png|ProjectInSAST]]
-[[Images/CxSAST_Licensed_Projects.png|LicensedProjectCount]]
+All values are case-sensitive as per the output from Checkmarx (i.e. High severity, Stored_XSS, Confirmed).
 
-* Since cx-branch option is enabled and a project from default branch of a repository exists in CxSAST, When a PUSH event is generated from `feature-branch` a project with name `JavaVulnerabilityLabE-feature-branch` is created but the count of total licensed projects utilized in CxSAST server stays same.
-[[Images/fbranch.png|FeatureBranch]]
-[[Images/CxSAST_branch_project.png|ProjectInSAST]]
-[[Images/CxSAST_project_count.png|LicensedProjectCount]]
+#### <a name="excludezip">Excluding Files from Zip Archive</a>
 
-## <a name="CxFlowCircleCI">CxFlow CircleCI</a>
-[Back to Table of Contents](#tableofcontents)
-<br/>
-CircleCI can be configured with CxFlow.
-Checkmarx CxFlow Orb can be used to simplify your configuration.
+The `cx-flow.zip-exclude` configuration option instructs CxFlow to exclude specific files when it creates a zip archive.
 
-* Checkmarx CxFlow Orb Readme
-<br>https://github.com/checkmarx-ts/checkmarx-cxflow-orb#readme
+##### Example
+The following option excludes all `.png` files from the archive, as well as all files inside a root-level `.git` directory:
 
-* Checkmarx CxFlow Orb Documentation
-<br>https://circleci.com/developer/orbs/orb/checkmarx-ts/cxflow
+```yaml
+cx-flow:
+  zip-exclude: \.git/.*, .*\.png
+```
 
-* Orb Introduction
-<br>https://circleci.com/docs/2.0/orb-intro/?section=configuration
+##### Details
+The meaning and syntax of the `cx-flow.zip-exclude` option are different as opposed to the `checkmarx.exclude-folders` and `checkmarx.exclude-files` options.
+
+| `cx-flow.zip-exclude`                                | `checkmarx.exclude-folders`, `checkmarx.exclude-files` |
+|------------------------------------------------------|---------|
+| Uses regexes                                         | Use wildcards |
+| Works locally, before the sources are sent for scan  | Work in CxSAST when it already has the sources |
+
+`cx-flow.zip-exclude` is a comma-separated list. Each of the list items is a regex (not a wildcard). Spaces before and after a comma are ignored.
+
+During zipping, CxFlow checks each file in the target directory against each of the regexes in `cx-flow.zip-exclude`. If there is a match, CxFlow excludes the file from the archive. In this case, when log level is **debug**, CxFlow writes a message to the log having the following format:
+```
+match: <regex>|<relative_file_path>
+```
+
+CxFlow uses relative file path to test the regex match. E.g. if the following file exists:
+```   
+c:\cxdev\projectsToScan\myproj\bin\internal-dir\exclude-me.txt
+```
+and we specify this CLI option: `--f="c:\cxdev\projectsToScan\myproj`,
+
+then CxFlow will check the following relative file path against the regexes:
+```
+bin/internal-dir/exclude-me.txt
+```
+CxFlow normalizes slashes in the relative path into a forward slash (`/`).
+
+For a file to be excluded, a regex must match the **whole** relative file path. Thus, the `.*` regex expression should be used where necessary.
+
+#### <a name="break">Break Build</a>
+The configuration can be set or overridden at execution time using the command line (`--cx-flow.break-build=true`) to exit the command line execution flow for a single project result or scan for results that meet the filter criteria.
+
+**Note**:  This does not apply to WebHooks or for batch cli execution (instance and team).  It only works, if one project result is processed.
+
+
+### `checkmarx` section
+
+| Config                    | Default               | Required | WebHook | Command Line | Notes                                                                    |
+|---------------------------|-----------------------|----------|---------|--------------|--------------------------------------------------------------------------|
+| `username`                |                       | Yes      | Yes     | Yes      | Service account for Checkmarx                                             |
+| `password`                |                       | Yes      | Yes     | Yes      | Service account password Checkmarx                                        |
+| `client-secret`           |                       | Yes      | Yes     | Yes      | OIDC client secret for API login to Checkmarx                             |
+| `base-url`                |                       | Yes      | Yes     | Yes      | Base FQDN and port for Checkmarx                                          |
+| `multi-tenant`            | false                 | No*      | Yes     | Yes (Scan only) | If yes, the name space is created or reused, if it has been pre-registered or already created for previous scans)    |
+| `scan-preset`             | Checkmarx Default     | No*      | Yes     | Yes (Scan only) | The default preset used for the triggered scan                 |
+| `configuration`           | Default Configuration | No*      | Yes     | Yes (Scan only) | Checkmarx scan configuration setting |
+| `team`                    |                       | Yes (not for XML parse mode) | Yes | Yes (Scan only)  | Base team in Checkmarx to drive scanning and retrieving of results |
+| `scan-timeout`            | 120                   | No*      | Yes     | Yes (scan only) | The amount of time (in minutes) that CxFlow will wait for a scan to complete to process the results.  The Checkmarx scan remains as is, but no feedback is provided |
+| `jira-project-field`      | jira-project          | No       | Yes     | Yes | Custom Checkmarx field name to override Jira Project setting for a given Checkmarx scan result / project |
+| `jira-issuetype-field`    | jira-issuetype        | No       | Yes     | Yes | Custom Checkmarx field name to override Jira Issue Type settings for a given Checkmarx scan result / project |
+| `jira-custom-field`       | jira-fields           | No       | Yes     | Yes | Custom Checkmarx field name to override Jira custom field mappings for a given Checkmarx scan result / project |
+| `jira-assignee-field`     | jira-assignee         | No       | Yes     | Yes | Custom Checkmarx field name to override Jira assignees for a given Checkmarx scan result / project |
+| `preserve-xml`            | false                 | No*      | Yes     | Yes | This flag is used to preserve the original XML results retrieved by the Checkmarx scan inside the ScanResults object to be later used by a Custom bug tracker implementation, if required.  Currently, **CxXMLIssueTracker** uses this flag |
+| `incremental`             | false                 | No*      | Yes     | Yes | Enables support for incremental scan support when CxFlow is triggering scans.  The incremental-num-scans and incremental-threshold values must not be exceeded for the last available full scan criteria. |
+| `incremental-num-scans`   | 5                     | No*      | Yes     | Yes (scan only) | The maximum number of scans before a full scan is required |
+| `project-script`          |                       | No       | Yes     | Yes | A **groovy** script that can be used for deciding the name of the project to create/use in Checkmarx. This is to allow for any client custom lookups and other integrations.  The script is passed a "**request**" object, which is of type **com.checkmarx.flow.dto.ScanRequest**, and must return **String** representing the **team name** to be used. If this script is provided, it is used for all decisions associated with the determining project name |
+| `team-script`             |                       | No       | Yes     | Yes | A **groovy** script that can be used for deciding the team to use in Checkmarx.  This is to allow for any client custom lookups and other integrations.  The script is passed a "request" object, which is of type **com.checkmarx.flow.dto.ScanRequest**, and must return **String** representing the team path to be used. If this script is provided, it is used for all decisions associated with determining project name.
+| `incremental-threshold`   | 7                     | No*      | Yes     | Yes (scan only) | The maximum number of days before a full scan is required |
+| `offline`                 | false                 | No*      | No      | Yes (parse only) | Use Table this only when parsing Checkmarx XML, this flag removes the dependency from Checkmarx APIs when parsing results.  This skips retrieving the issue description from Checkmarx. |
+| `exclude-files`           |                       | No       | Yes     | Yes      | Files to be excluded from Scan                                            |
+| `exclude-folders`         |                       | No       | Yes     | Yes      | Folders to be excluded from Scan                                          |
+| `custom-state-map`        |                       | No       | No      | Yes      | A map of custom result state identifiers to custom result state names |
+| `post-action-postback-id` |                       | No       | Yes     | Yes      | Sets the SAST project's post-scan action to use the post-scan action with the provided Id defined in SAST.If not provided, the project does not get configured to use a post-scan action. |
+| `settings-override`       |                       | No       | Yes     | Yes      | Defaults value false, if set to true the projects settings are re-written/overridden when each SAST scan is invoked from CxFlow |
+| `cx-branch` | false | No | Yes | Yes | A flag to enable branching of projects in CxSAST. |
+| `scan-queuing` | false | No | Yes | Yes | A flag to enable queuing of scan events. |
+| `scan-queuing-timeout` | 720 | No | Yes | Yes | The amount of time (in minutes) for which cx-flow will keep a scan event data in its queue before sending to CxSAST, when all the available concurrent scans in CxSAST are in use. | 
+
+No* = Default is applied
+
+#### <a name="nine">9.0 Configuration Changes</a>
+```yaml
+checkmarx:
+   version: 9.0 # Required for version 9.x
+   username: xxxxx
+   password: xxxxx
+   client-id: resource_owner_client
+   client-secret: 014DF517-39D1-4453-B7B3-9930C563627C
+   scope: access_control_api sast_rest_api # Required for version 9.x
+   base-url: http://cx.local
+   multi-tenant: true
+   configuration: Default Configuration
+   scan-preset: Checkmarx Default
+   team: /CxServer/Checkmarx/CxFlow
+   url: ${checkmarx.base-url}/cxrestapi
+   preserve-xml: true
+   incremental: true
+   portal-url: ${checkmarx.base-url}/cxwebinterface/Portal/CxWebService.asmx
+   exclude-files: "*.tst,*.json"
+   exclude-folders: ".git,test"
+   cx-branch: false
+   scan-queuing: true
+   scan-queuing-timeout: 720 # Webhook and --scan command line only, number of minutes  
+```
+**Note:**
+* Make sure to include `version: 9.0` (or higher) and `scope: access_control_api sast_rest_api`
+* The Team path must include the unix path separator **/**, the path is for example defined as follows: `/CxServer/Checkmarx/CxFlow`
+
+### <a name="override">Post back action </a>
+On using post back mode, Checkmarx post back action will be added to the Checkmarx project and that action will trigger the /postbackAction endpoint on CxFlow.
+
+```yaml
+checkmarx
+  ...
+  post-action-postback-id: 123456
+```
+
+### <a name="override">Override project settings</a>
+The configuration can be set to override project settings with Cxflow configuration when triggering new scan for SAST project, or to avoid project setting update if property set to 'false'.
+
+
+Defaults value is false, if set to true the projects settings like "scan-preset","post-action-postback-id" are re-written/overridden when each SAST scan is invoked from CxFlow.
+```yaml
+checkmarx
+  ...
+  settings-override: true #default false if not provide
+```
+
+### <a name="branchProject">Branched Project</a>
+A branched project is a child of a base project in CxSAST. Upon initiating a scan from the default branch of a repository, CxSAST creates a base project in the server with name `RepoName-defaultBranchName` and any subsequent scans from the branches of that repository will create child projects off of it with name `RepoName-currentBranchName`. The project count in CxSAST does not increase when a branched project is added. Branching of projects can be enabled by setting the `cx-branch` property to `true`.
+```yaml
+checkmarx:
+  ...
+  cx-branch: true #default false if not provided
+```
+
+### <a name="scanQueuing"> Scan Queuing and Scan Queuing Timeout</a>
+If the number of concurrent scans which can run on CxSAST server is all utilized, then enabling `scan-queuing` will allow CxFlow to keep the event of the scan within itself and let the existing scans finish before sending the new scan event to CxSAST. Cx-flow keeps events with itself for a number of minutes, specified by the `scan-queuing-timeout` parameter, with a default value of **120** minutes.
+```yaml
+checkmarx:
+  ...
+  scan-queuing: true
+  scan-queuing-timeout: 720 #Amount of time in minutes
+```
+
+## <a name="webhook">WebHook Configuration</a>
+Each repository type requires its own specific configuration block as defined below.  Each of these have available overrides that can be provided in the form of URL parameters or as a JSON configuration blob that is base64 encoded and provided as an url parameter (override=<XXXXXX>).
+
+WebHook scans are triggered based on the protected branches list. This configuration is under the config block.
+
+The protected branches list can be provided in the application.yml file under the `cx-flow` section, or it can be provided in the config-as-code file. If branches are provided in `application.yml` as well as config-as-code file then the branches in config-as-code file will override the branches in `application.yml`. If protected branches is not provided in either of the files then CxFlow triggers a scan for Push/Pull/Merge event for all the branches.
+
+For **Pull/Merge**, if a request is made to pull/merge code into one of the listed protected branches, CxFlow triggers the scan. The pull/merge is commented with the filtered findings from Checkmarx.
+
+For **Push**, the findings are published according to the specified bug-tracker in the main or overridden configuration - i.e. JSON/CSV/XML output or Jira defect.
+
+For additional information, refer to the workflow for [WebHooks](https://github.com/checkmarx-ltd/cx-flow/wiki/Workflows).
+
+### <a name="code">WebHook URL Parameters - Code</a>
+```java
+@RequestParam(value = "application", required = false) String application,
+@RequestParam(value = "branch", required = false) List<String> branch,
+@RequestParam(value = "severity", required = false) List<String> severity,
+@RequestParam(value = "cwe", required = false) List<String> cwe,
+@RequestParam(value = "category", required = false) List<String> category,
+@RequestParam(value = "project", required = false) String project,
+@RequestParam(value = "team", required = false) String team,
+@RequestParam(value = "status", required = false) List<String> status,
+@RequestParam(value = "assignee", required = false) String assignee,
+@RequestParam(value = "preset", required = false) String preset,
+@RequestParam(value = "incremental", required = false) Boolean incremental,
+@RequestParam(value = "exclude-files", required = false) List<String> excludeFiles,
+@RequestParam(value = "exclude-folders", required = false) List<String> excludeFolders,
+@RequestParam(value = "override", required = false) String override,
+@RequestParam(value = "bug", required = false) String bug,
+@RequestParam(value = "app-only", required = false) Boolean appOnlyTracking,
+@RequestParam(value = "state", required = false) List<String> state
+```
+
+### <a name="details">WebHook URL Override Parameters - Details</a>
+These parameters are related to the WebHook URL parameters above.
+
+| Configuration     | Description            |
+|-------------------|------------------------|
+| `application`     | Override the application name, which is directly linked to Jira and other defect management implementations for tracking purposes. |
+| `branch`          | Override the protected branches that drive the scan. For multiple branches, simply list the branch multiple times. i.e. `branch=XXX&branch=YYYY` |
+| `severity`        | Override the severity filters. For multiple severity simply list multiple times, i.e. `severity=High&severity=Medium`    |
+| `cwe`             | Override the cwe filters. For multiple cwe, simply list the cwe multiple times, i.e. `cwe=89&cwe=79` |
+| `category`        | Override the category filters. For multiple category, simply list category multiple times, i.e. `category=Stored_XSS&category=SQL_Injection` |
+| `project`         | Override the project name that will be created/used in Checkmarx. This allows for greater flexibility for incremental scan relating to pull requests,  i.e. use a standardized pull project name that is always used regardless of the branch - `?project=repo-pull` |
+| `team`            | Override the team within Checkmarx to use/create project under. |
+| `state`           | Override the state filters (Confirmed/Urgent). For multiple state, simply list the state multiple times, i.e. `status=Confirmed&status=Urgent` |
+| `status`          | Override the status filter. For multiple status, simply list the status multiple times, i.e. `status=New&status=Reoccured` |
+| `assignee`        | Override the assignee  |
+| `preset`          | Override the Checkmarx preset rules for scanning |
+| `incremental`     | Override incremental property to enable/disable incremental scan support |
+| `exclude-files`   | Override file exclusions |
+| `exclude-folders` | Override folder exclusions |
+| `override`        | Override a complete **JSON** blob as defined below |
+| `bug`             | Override the default configured bug |
+| `app-only`        | This forces Jira issues to be tracked according to the defined application / repo name, as opposed to defining uniqueness per namespace/repo/branch |
+
+**Note**:  Overrides are not required. You only need it if you want to override the global configuration specified from the main `application.yml`
+
+## <a name="repository">Repository Configuration Blocks</a>
+
+**Notes**:
+All the repository configurations have common elements such as:
+
+* **token** → api token for the repo, to gain access (typically personal access token for a service account)
+* **web-token** → CxFlow shared secret to be used when registering the webhook on the repo
+* **url** → base url for the repo
+* **api-url** → base url for the api endpoints for the repo
+* **block-merge** → boolean, determine if merge should be blocked while scan is completing in Checkmarx
+* **cx-summary-header** → Pull/Merge Markdown comment header for the Checkmarx Summary, if used
+* **cx-summary** → boolean, determine if the base Checkmarx Summary is displayed (unfiltered)
+* **flow-summary-header** → Pull/Merge Markdown comment header for the CxFlow Violation Summary, if used
+* **flow-summary** →  boolean, determine if the base CxFlow Violation Summary is displayed (filtered)
+* **detailed-header** → Pull/Merge Markdown comment header for the CxFlow details, if used
+* **detailed** →  boolean, determine if the detailed CxFlow results (vulnerability lines/files are displayed 
+
+### <a name="github">GitHub</a>
+```yaml
+github:
+   webhook-token: xxxx
+   token: xxxx
+   url: https://github.com
+   api-url: https://api.github.com/repos/
+   false-positive-label: false-positive
+   block-merge: true
+   detailed: false
+   scan-submitted-comment: false
+```
+
+| Configuration            | Default        | Description     |
+|--------------------------|----------------|-----------------|
+| `webhook-token`          |                | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request. GitHub signs the request with this value, and the signature is validated on the receiving end. |
+| `token`                  |                | The API token with access to the repository, with at least Read only access to the code, the ability to add comments to pull requests, and the ability to create GitHub Issues. |
+| `url`                    |                | Main repo url for GitHub |
+| `api-url`                |                | The API endpoint for GitHub, which is a different context or potentially FQDN than the main repo url.
+| `false-positive-label`   | false-positive | A label that can be defined within the GitHub Issue feedback that is used to ignore issues |
+| `block-merge`            | false          | When triggering scans based on PullRequest, this will create a new status of pending, which will block the merge ability until the scan is complete in Checkmarx. |
+| `scan-submitted-comment` | true           | Comment on PullRequest with "Scan submitted (or not submitted) to Checkmarx ...". | 
+
+**Note**: A service account is required with access to the repositories that will be scanned, pull requests that will be commented on, and GitHub issues that will be created/updated.
+
+### <a name="gitlab">GitLab</a>
+```yaml
+gitlab:
+   webhook-token: xxxx
+   token: xxxx
+   url: https://gitlab.com
+   api-url: https://gitlab.com/api/v4/
+   false-positive-label: false-positive
+   block-merge: true
+```
+
+| Configuration          | Default        | Description      |
+|------------------------|----------------|------------------|
+| `webhook-token`        |                | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request. |
+| `token`                |                | This is the API token with access to the repository, with at least Read only access to code, the ability to add comments to pull requests, and the ability to create GitLab issues. |
+| `url`                  |                | Main repo url for GitLab. |
+| `api-url`              |                | The API endpoint for GitLab, which serves a different context or potential FQDN than the main repo url. |
+| `false-positive-label` | false-positive | A label that can be defined within the GitLab Issue feedback to ignore issues |
+| `block-merge`          | false          | When triggering scans based on Merge Request, the Merge request is marked as WIP in GitLab, which blocks the merge ability until the scan is complete in Checkmarx. |
+| `scan-submitted-comment` | true           | Comment on Merge Request with "Scan submitted (or not submitted) to Checkmarx ...". | 
+
+**Note**: A service account is required with access to the repositories that are going to be scanned, pull requests that are commented on, and GitLab issues that are created/updated.
+
+### <a name="azure">Azure DevOps</a>
+```yaml
+azure:
+   webhook-token: cxflow:1234
+   token: xxxx
+   url: https://dev.azure.com/XXXXXX
+   issue-type: issue
+   api-version: 5.0
+   false-positive-label: false-positive
+   block-merge: true
+   closed-status: Closed
+   open-status: Active
+```
+
+| Configuration          | Default        | Description      |
+|------------------------|----------------|------------------|
+| `webhook-token`        |                | **<user>:<token>** as defined when registering the event in ADO.  Used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request. |
+| `token`                |                | This is the API token with access to the repository. It has at least Read only access to code, the ability to add comments to pull requests, and the ability to create Azure WorkItems. |
+| `url`                  |                | Main repo url for Azure DevOps, including high level namespace.  **Note**: this is only required when running from the command line and not for WebHooks. |
+| `issue-type`           | issue          | The WorkItem type within Azure, i.e. issue / impediment. |
+| `issue-body`           | description    | The body to enter free text regarding the issue.  The default across various workItem types are **Description** or **System.Description**. |
+| `app-tag-prefix`       | app            | Used for tracking existing issues.  Issues are tagged with this value, if **app** is provided (without namespace/repo/branch) | 
+| `owner-tag-prefix`     | owner          | Used for tracking existing issues.  Issues are tagged with this value |
+| `repo-tag-prefix`      | repo           | Used for tracking existing issues.  Issues are tagged with this value |
+| `branch-label-prefix`  | branch         | Used for tracking existing issues.  Issues are tagged with this value |
+| `api-version`          | 5.0            | Azure DevOps API version to use |
+| `open-status`          |                | Status when re-opening a a workItem |
+| `closed-status`        |                | Status when closing a workItem |
+| `false-positive-label` | false-positive | A label/tag that can be defined within the Azure Issue feedback being used to ignore issues. |
+| `block-merge`          | false | When triggering scans is based on pull request, this marks the Pull in blocked state until the scan is complete at Checkmarx. |
+
+**Note**: A service account is required with access to the repositories that are scanned, pull requests that are commented on, and Azure WorkItems that are created/updated.
+
+### <a name="bitbucket">Bitbucket (Cloud and Server)</a>
+```yaml
+bitbucket:
+   webhook-token
+   token: <user>:xxx
+   url: [http://api.bitbucket.org](http://api.bitbucket.org)
+   api-path: /2.0
+```
+
+| Configuration            | Default | Description |
+|--------------------------|---------|-------------|
+| `webhook-token`          |         | Token used as a shared secret when calling the CxFlow WebHook WebService.  It authenticates users for the request.  The Bitbucket cloud does not allow for a shared secret, therefore a URL parameter called token, must be provided in this case. |
+| `token`                  |         | This is the API token with access to the repository with at least Read only access to code and the ability to add comments to pull requests.  BitBucket requires the **<user>:<token>** format in the configuration. |
+| `url`                    |         | - [https://api.bitbucket.org](https://api.bitbucket.org) (URL for the Cloud BitBucket)<br />- [https://api.companyxyzbitbucket](https://api.companyxyzbitbucket) (URL for the BitBucket server is just the server hostname with `api.` prefixed)|
+| `api-path`               |         | The API URL path (appended to the URL) for BitBucket |
+| 'scan-submitted-comment` | true    | Comment on Merge Request with "Scan submitted (or not submitted) to Checkmarx ...". | 
+
+**Note**: As mentioned in the prerequisites, a service account is required that has appropriate access to the repositories that will be scanned, pull requests that will be commented on, GitHub issues that will be created/updated.
+
+## <a name="json">JSON Config Override</a>
+The sample below illustrates an override configuration in JSON format. It has similarities with the YAML config blocks.  Its main use is to override cx-flow and Jira Yaml configuration.
+
+for more details, please refer to [Config as Code](https://github.com/checkmarx-ltd/cx-flow/wiki/Config-As-Code)
+
+```jsonc
+{
+  "version": 1.0,
+  "project": "XYZ-${repo}-${branch}",
+  "team": "/a/b/c",
+  "sast": {
+    "preset": "",
+    "engineConfiguration": "",
+    "incremental": "false", // values: "true" or "false"
+    "forceScan": "true", // values: "true" or "false"
+    "fileExcludes": "*.pyc, *.test, *.class",
+    "folderExcludes": "*test, out/, *bin"
+  },
+  "additionalProperties": {
+    "cxFlow": {
+      "application": "test app",
+      "branches": ["develop", "main", "master"],
+      "emails": ["xxxx@checkmarx.com"],
+      "bugTracker": "JIRA", // other possible values: "GitLab", "GitHub", "Azure"
+      "scanResubmit": "true", // values: "true" or "false"
+      "sshKeyIdentifier": "Key of the ssh-key-list parameter present in application.yml file."
+      "jira": {
+        "project": "APPSEC",
+        "issue_type": "Bug",
+        "assignee": "admin",
+        "opened_status": ["Open","Reopen"],
+        "closed_status": ["Closed","Done"],
+        "open_transition": "Reopen Issue",
+        "close_transition": "Close Issue",
+        "close_transition_field": "resolution",
+        "close_transition_value": "Done",
+        "priorities": {
+          "High": "High",
+          "Medium": "High",
+          "Low": "High"
+        },
+        "fields": [
+          {
+            "type": "cx", // cx, static, result
+            "name": "xxx",
+            "jira_field_name": "xxxx",
+            "jira_field_type": "text", // security text | label | single-select | multi-select
+            "jira_default_value": "xxx"
+          },
+          {
+            "type": "result",
+            "name": "xxx",
+            "jira_field_name": "xxxx",
+            "jira_field_type": "label"
+          },
+          {
+            "type": "static",
+            "name": "xxx",
+            "jira_field_name": "xxxx",
+            "jira_field_type": "label",
+            "jira_default_value": "xxx"
+          }
+        ]
+      },
+      "filters": {
+        "severity": ["High", "Medium"],
+        "cwe": ["79", "89"],
+        "category": ["XSS_Reflected", "SQL_Injection"],
+        "status": ["New", "Recurring"],
+        "state": ["Confirmed", "To Verify"]
+      }
+    }
+  },
+  "customFields": {
+    "field1": "value1",
+    "field2": "value2"
+  },
+  "scanCustomFields": {
+    "field3": "value3",
+    "field4": "value4"
+  }
+}
+```
+
+## <a name="bugtrackers">Bug Trackers</a>
+
+Refer to the [Bug Tracker documentation](https://github.com/checkmarx-ltd/cx-flow/wiki/Bug-Trackers-and-Feedback-Channels) for a list of all our Bug Trackers and Feedback Channels.
+
+## <a name="encryption">Encryption</a>
+CxFlow is bundled with support for Jasypt for encrypting property files:
+http://www.jasypt.org/
+
+Sample:
+https://www.ricston.com/blog/encrypting-properties-in-spring-boot-with-jasypt-spring-boot/
+
+To avoid storing the decryption password in the YAML configuration, invoke CxFlow with the password and the encryption algorithm specified on the command line:
+
+```bash
+$ java -jar cx-flow-<version>.jar \
+    --jasypt.encryptor.password=passphrase \
+    --jasypt.encryptor.algorithm=PBEWITHHMACSHA512ANDAES_256
+```
+
+If desired, the password can also be specified in the YAML configuration file:
+
+```yaml
+jasypt:
+  encryptor:
+    password: passphrase
+    algorithm: PBEWITHHMACSHA512ANDAES_256
+```
+
+**NOTE**: Choose the appropriate algorithm for your deployment. This is a sample.
+
+Environment variables can be leveraged for injecting the required jasypt cli values specified above:
+
+```bash
+JASYPT_ENCRYPTOR.PASSWORD=passphrase
+JASYPT_ENCRYPTOR.ALGORITHM=PBEWITHHMACSHA512ANDAES_256
+```
+
+To create encrypted text, use the following command line to produce a base-64 encoded string:
+
+```bash
+$ java -cp cx-flow-<version>.jar \
+    -Dloader.main=org.jasypt.intf.cli.JasyptPBEStringEncryptionCLI \
+    org.springframework.boot.loader.PropertiesLauncher \
+    ivGeneratorClassName=org.jasypt.iv.RandomIvGenerator \
+    input="stuff to encrypt goes here" \
+    password=passphrase \
+    algorithm=PBEWITHHMACSHA512ANDAES_256
+    
+```
+Encrypted values can be assigned to fields in the YAML configuration file using the format **ENC(\<base-64 encoded ciphertext\>)**.  Example:
+```
+jira:
+   token: ENC(r2Q0H31voNvp4NWHQ3bSkNzxmguHnHe/fuA+JiJ6DeOt8Fbzcslm6Hlly78dm6RONSaL8lGywG5atPC0xzyCsA==)
+```
+## <a name="external">External Scripting</a>
+There are places where a custom **groovy** script can be used while executing CxFlow.  These include:
+* Deciding which branch is applicable for scanning (Sample script attached to this page)
+* The project name to be used
+* The team to be used
+  For additional information, refer to the configuration options above.
