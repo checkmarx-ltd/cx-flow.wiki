@@ -1798,14 +1798,15 @@ CxFlow supports creating branched project in CxSAST server from a project create
 
 ## <a name="CxFlowCircleCI">CxFlow CircleCI</a>
 [Back to Table of Contents](#tableofcontents)
+<br/>
 CircleCI can be configured with CxFlow.
 Checkmarx CxFlow Orb can be used to simplify your configuration.
 
-##Checkmarx CxFlow Orb Readme 
+### Checkmarx CxFlow Orb Readme 
 https://github.com/checkmarx-ts/checkmarx-cxflow-orb#readme
 
-##Checkmarx CxFlow Orb Documentation
+### Checkmarx CxFlow Orb Documentation
 https://circleci.com/developer/orbs/orb/checkmarx-ts/cxflow
 
-##Orb Introduction
+### Orb Introduction
 https://circleci.com/docs/2.0/orb-intro/?section=configuration
