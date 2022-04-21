@@ -477,7 +477,7 @@ The configuration can be set or overridden at execution time using the command l
 | `password`                |                       | Yes      | Yes     | Yes      | Service account password Checkmarx                                        |
 | `client-secret`           |                       | Yes      | Yes     | Yes      | OIDC client secret for API login to Checkmarx                             |
 | `base-url`                |                       | Yes      | Yes     | Yes      | Base FQDN and port for Checkmarx                                          |
-| `multi-tenant`            | false                 | No*      | Yes     | Yes (Scan only) | If yes, the name space is created or reused, if it has been pre-registered or already created for previous scans)    |
+| `multi-tenant`            | false                 | No*      | Yes     | Yes (Scan only) | If yes, the name space is created or reused, if it has been pre-registered or already created for previous scans) |
 | `scan-preset`             | Checkmarx Default     | No*      | Yes     | Yes (Scan only) | The default preset used for the triggered scan                 |
 | `configuration`           | Default Configuration | No*      | Yes     | Yes (Scan only) | Checkmarx scan configuration setting |
 | `team`                    |                       | Yes (not for XML parse mode) | Yes | Yes (Scan only)  | Base team in Checkmarx to drive scanning and retrieving of results |
@@ -498,10 +498,10 @@ The configuration can be set or overridden at execution time using the command l
 | `custom-state-map`        |                       | No       | No      | Yes      | A map of custom result state identifiers to custom result state names |
 | `post-action-postback-id` |                       | No       | Yes     | Yes      | Sets the SAST project's post-scan action to use the post-scan action with the provided Id defined in SAST.If not provided, the project does not get configured to use a post-scan action. |
 | `settings-override`       |                       | No       | Yes     | Yes      | Defaults value false, if set to true the projects settings are re-written/overridden when each SAST scan is invoked from CxFlow |
-| `cx-branch` | false | No | Yes | Yes | A flag to enable branching of projects in CxSAST. |
-| `scan-queuing` | false | No | Yes | Yes | A flag to enable queuing of scan events. |
-| `scan-queuing-timeout` | 720 | No | Yes | Yes | The amount of time (in minutes) for which cx-flow will keep a scan event data in its queue before sending to CxSAST, when all the available concurrent scans in CxSAST are in use. | 
-
+| `cx-branch`               | false                 | No | Yes | Yes | A flag to enable branching of projects in CxSAST. |
+| `scan-queuing`            | false                 | No | Yes | Yes | A flag to enable queuing of scan events. |
+| `scan-queuing-timeout`    | 720                   | No | Yes | Yes | The amount of time (in minutes) for which cx-flow will keep a scan event data in its queue before sending to CxSAST, when all the available concurrent scans in CxSAST are in use. | 
+| `disable-clubbing`        | false                 | No | Yes | Yes              | If set to true, results are not grouped at all.By default, results are grouped only by vulnerability and filename.|
 No* = Default is applied
 
 #### <a name="nine">9.0 Configuration Changes</a>
