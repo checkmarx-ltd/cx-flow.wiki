@@ -502,6 +502,7 @@ The configuration can be set or overridden at execution time using the command l
 | `scan-queuing`            | false                 | No | Yes | Yes | A flag to enable queuing of scan events. |
 | `scan-queuing-timeout`    | 720                   | No | Yes | Yes | The amount of time (in minutes) for which cx-flow will keep a scan event data in its queue before sending to CxSAST, when all the available concurrent scans in CxSAST are in use. | 
 | `disable-clubbing`        | false                 | No | Yes | Yes              | If set to true, results are not grouped at all.By default, results are grouped only by vulnerability and filename.|
+-
 No* = Default is applied
 
 #### <a name="nine">9.0 Configuration Changes</a>
