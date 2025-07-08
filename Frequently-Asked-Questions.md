@@ -117,4 +117,4 @@ Please exclude files which contains windows reserved keyword or folder with wind
 All work items in search bar or run a query in ADO to find all work items.
 
 ## <a name="mergeomment">Why does the CXFlow GitLab MR scan comment reflect the repository creator instead of the MR creator?</a>
-If the scan comment is reflecting the repository creator, this is because the token being used is associated with the person or account that initially created the repository. You can find the solution and steps to resolve this issue in the [Cx-Flow GitLab MR Scan Comment Issue](https://github.com/checkmarx-ltd/cx-flow/wiki/Troubleshooting#mrissue) document.
+If the scan comment is reflecting the repository creator, this is because the token being used is associated with the person or account that initially created the repository. You can find the solution and steps to resolve this issue in the [CXFlow GitLab MR Scan Comment Issue]((https://github.com/checkmarx-ltd/cx-flow/wiki/Troubleshooting#mrissue)) document.

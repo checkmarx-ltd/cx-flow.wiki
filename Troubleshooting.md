@@ -6,6 +6,7 @@
 <br>[JSON Logs](#jsnlgs)
 <br>[Cx-Flow GitLab MR Scan Comment Issue](#mrissue)
 
+
 ## <a name="gotchas">Gotchas!</a>
 * Make sure the path to Git is configured in the Checkmarx web portal under Settings > Application Settings > General
 * The guides here were written for CxSAST version 8.9. For version 9.0+ please see the 9.0 update page. For example, team path now uses / instead of \\
@@ -346,8 +347,7 @@ at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:521) ~[na:na]
 </configuration>
 ```
 
-
-## <a name="mrissue">Cx-Flow GitLab MR Scan Comment Issue</a> 
+## <a name="mrissue">Cx-Flow GitLab MR Scan Comment Issue</a>
 
 In Cx-Flow, if the scan comment is reflecting the **repository creator** (instead of the Merge Request (MR) creator), this behavior likely arises because the token being used is associated with the person or account that initially created the repository. This means that all comments from the scan would be posted under that user's identity.
 
